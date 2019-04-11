@@ -1,0 +1,177 @@
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
+#include <sys/ioctl.h>
+
+#include "payterm/drv/driver.h"
+#include "driver_ioctl.h"
+
+static int driver_fd = -1;
+
+int driver_init(void)
+{
+	if(driver_fd < 0)
+	{
+		driver_fd = open(CAT_DRIVER_PATH, DRV_FILE_OPTION);
+		if(driver_fd < 0)
+		{
+			driver_printf("Failed to open %s(%d) : errno %s(%d)\r\n",
+				CAT_DRIVER_PATH, driver_fd, strerror(errno), errno);
+			return CAT_DRV_FAILURE;
+		}
+
+//		fcntl(driver_fd, F_SETFD, fcntl(driver_fd, F_GETFD) | FD_CLOEXEC);
+//		driver_printf("%s(%s:%d)\r\n", __func__, CAT_DRIVER_PATH, driver_fd);
+	}
+
+	return CAT_DRV_SUCCESS;
+}
+
+int driver_get_version(char *buffer, int buffer_size)
+{
+	char version[128];
+	int ret, s_len, cplen;
+
+	ret = ioctl(driver_fd, CTRL_GET_VERSION, &version);
+	if(ret != 0)
+	{
+		return CAT_DRV_FAILURE;
+	}
+	s_len = strlen(version);
+
+	cplen = MIN(s_len, buffer_size - 1);
+	strncpy(buffer, version, cplen);
+	buffer[cplen] = '\0';
+
+	return CAT_DRV_SUCCESS;
+}
+
+int driver_get_option(unsigned int *option, int option_no)
+{
+	int ret;
+	unsigned int value = option_no;
+
+	ret = ioctl(driver_fd, CTRL_GET_OPTIONS, &value);
+	if(ret != 0)
+	{
+		return CAT_DRV_FAILURE;
+	}
+
+	*option = value;
+
+	return CAT_DRV_SUCCESS;
+}
+
+/*---------------------------------------------------------------------------*/
+int driver_get_file_descriptor(void)
+{
+	return driver_fd;
+}
+
+int driver_printf(const char *format, ...)
+{
+    va_list ap;
+    char str[1024];
+
+    va_start(ap, format);
+    vsprintf(str, format, ap);
+    va_end(ap);
+
+	fprintf(stderr, "%s", str);
+
+	return 0;
+}
+
+int drv_strlen(const char *buff)
+{
+	int len = 0;
+
+	while(*buff)
+	{
+		if(*buff++ == 0x0a) len = 0;
+		else len++;
+	}
+
+	return len;
+}
+
+void driver_dump(const char *title, void *buff, int len)
+{
+	char temp[128];
+	unsigned char *data = (unsigned char *)buff;
+	int i, j, p = 7;
+
+	if(strlen(title))
+	{
+		sprintf(temp, "%s(%3d): ", title, len);
+		p = drv_strlen(temp);
+	}
+	else
+	{
+		sprintf(temp, "(%3d): ", len);
+		p = drv_strlen(temp);
+	}
+	driver_printf("%s", temp);
+
+	for(i = 0; i < len; i += 16)
+	{
+		if(i > 0)
+		{
+			driver_printf("\n");
+			for(j = 0; j < p; j++)
+				driver_printf(" ");
+		}
+		for(j = i; j < (i+16); j++)
+		{
+			if(j < len) driver_printf("%02X ", data[j]);
+			else driver_printf("   ");
+		}
+		driver_printf("  ");
+		for(j = i; j < (i+16); j++)
+		{
+			if(j < len) driver_printf("%c", (data[j] >= 0x20) ? data[j] : '.');
+			else driver_printf(" ");
+		}
+		driver_printf(" ");
+	}
+	driver_printf("\n");
+}
+
+int driver_system_call(const char *format, ...)
+{
+    va_list ap;
+    char cmd[256];
+
+    va_start(ap, format);
+    vsprintf(cmd, format, ap);
+    va_end(ap);
+
+	driver_printf("***>%s\n", cmd);
+
+	return system(cmd);
+}
+
+int driver_get_hwoption(unsigned int *option)
+{
+#if defined (BOARD_ZE1430)
+	int ret;
+	unsigned int value;
+
+	ret = ioctl(driver_fd, CTRL_GET_HW_VER, &value);
+	if(ret != 0)
+	{
+		return CAT_DRV_FAILURE;
+	}
+
+	*option = value;
+
+	return CAT_DRV_SUCCESS;
+#else
+	(void)option;
+	return CAT_DRV_NOTSUPPORT;
+#endif
+}
+

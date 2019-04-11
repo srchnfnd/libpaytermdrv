@@ -1,0 +1,15 @@
+/doc/drv/
+*.a
+*.o
+.d
+.project
+.cproject
+.pydevproject
+.settings/
+/.depdir_stmp
+*.gcda
+*.gcno
+*.gcov
+/test_lte
+*.so
+*.debug

@@ -1,0 +1,125 @@
+CC=arm-zec-linux-gnueabi-gcc
+CXX=arm-zec-linux-gnueabi-g++
+CXXFLAGS=-std=c++11 -g -Wall -W -O0
+AR=arm-zec-linux-gnueabi-ar
+RANLIB=arm-zec-linux-gnueabi-ranlib
+OBJCOPY=arm-zec-linux-gnueabi-objcopy
+STRIP=arm-zec-linux-gnueabi-strip
+PKG_CONFIG ?= /home/yhkim/bin/arm-zec-linux-gnueabi-pkg-config
+
+ifeq ($(debug),1)
+CFLAGS += -g -O0 -Wall -W -fPIC
+#CFLAGS += -fprofile-arcs -ftest-coverage -DDMALLOC -I/home/yhkim/sysroot/usr/include
+#LIBS += -ldmallocth -lgcov -lpthread -lanl
+#CFLAGS += -I/home/${USER}/sysroot/usr/include
+LDFLAGS += -L/home/yhkim/sysroot/usr/lib
+else
+CFLAGS += -g -O0 -Wall -W -fPIC
+endif
+
+board ?= ze6350
+BOARD_DEF=BOARD_ZE6350
+ifeq ($(board),ze5300)
+    BOARD_DEF=BOARD_ZE5300
+else
+	ifeq ($(board),ze1430)
+      BOARD_DEF=BOARD_ZE1430
+	endif
+endif
+CFLAGS += -D$(BOARD_DEF)
+
+DESTDIR ?=/home/${USER}/sysroot
+
+prefix ?= /usr
+libdir ?= $(prefix)/lib
+pkgconfigdir ?= $(prefix)/lib/pkgconfig
+includedir ?= $(prefix)/include
+
+LIBFILENAME=libpaytermdrv.so
+LIBSONAME=libpaytermdrv.so
+SOLIBNAME=libpaytermdrv.so
+LIBNAME=libpaytermdrv.a
+
+
+SRCDIRS = src include
+
+CPPFLAGS += $(INCLUDES)
+
+INCLUDES := $(foreach dir,$(SRCDIRS),-I$(dir))
+SRCS     = $(foreach dir,$(SRCDIRS),$(wildcard $(dir)/*.c))
+
+OBJS  	 := $(SRCS:%.c=%.o)
+DEPDIR_STAMP = .depdir_stmp
+
+echo:
+	echo $(INCLUDES)
+
+all: $(LIBFILENAME)
+
+$(LIBFILENAME): $(DEPDIR_STAMP) $(OBJS)
+	$(CC) -shared -fPIC -Wl,-soname,$(LIBSONAME) -o $(LIBFILENAME) $(OBJS)
+	@$(OBJCOPY) --only-keep-debug $(LIBFILENAME) $(LIBFILENAME).debug
+	@$(STRIP) --strip-debug --strip-unneeded $(LIBFILENAME) 
+	@$(OBJCOPY) --add-gnu-debuglink $(LIBFILENAME).debug $(LIBFILENAME)
+
+$(LIBNAME): $(DEPDIR_STAMP) $(OBJS) 
+	$(AR) -r $@ $(OBJS)
+	$(RANLIB) $@
+
+clean:
+	rm -f $(LIBNAME) $(LIBFILENAME) $(OBJS) $(LIBFILENAME).debug
+	rm -rf $(DEPDIR) $(DEPDIR_STAMP)
+ifeq ($(debug),1)
+	rm -f $(SRCS:%.c=%.gcno)
+	rm -f $(SRCS:%.c=%.gcda)
+	rm -f $(SRCS:%.c=%.gcov)
+	rm -f $(LIBFILENAME).debug
+endif
+
+sdk: clean
+	tmp=`mktemp -d`; chmod 755 $$tmp; \
+	make install DESTDIR=$$tmp && \
+	(target_d=$$PWD; cd $$tmp && tar zcf $$target_d/libpaytermdrv-$(board)-dev.tgz .); \
+	rm -rf $$tmp
+
+install: all install-headers install-pc
+	install -m644 $(LIBFILENAME) -D $(DESTDIR)/$(libdir)/$(LIBFILENAME)
+
+install-headers:
+	@cd include && \
+	for f in payterm/drv/*.h; do \
+		echo install -m644 $$f -D $(DESTDIR)/$(includedir)/$$f; \
+		install -m644 $$f -D $(DESTDIR)/$(includedir)/$$f; \
+	done
+
+install-pc: libpaytermdrv.pc
+	@f=$$(basename $<) ; \
+	echo install -m644 $< -D $(DESTDIR)/$(pkgconfigdir)/$$f; \
+	install -m644 $< -D $(DESTDIR)/$(pkgconfigdir)/$$f;
+
+.PHONY:doc
+doc:
+	(cd doc&& doxygen driverapi.doxyfile)
+	
+#--------------------------------------------------------------------------
+
+DEPDIR = .d
+DEPFLAGS = -MT $@ -MMD -MP -MF $(DEPDIR)/$*.Td
+COMPILE.c = $(CC) $(DEPFLAGS) $(CFLAGS) $(CPPFLAGS) $(TARGET_ARCH) -c
+COMPILE.cc = $(CXX) $(DEPFLAGS) $(CXXFLAGS) $(CPPFLAGS) $(TARGET_ARCH) -c
+POSTCOMPILE = @mv -f $(DEPDIR)/$*.Td $(DEPDIR)/$*.d && touch $@
+
+$(DEPDIR_STAMP):
+	@for d in $(SRCDIRS); \
+		do \
+			mkdir -p $(DEPDIR)/$$d; \
+		done
+	@touch $(DEPDIR_STAMP)
+	
+%.o : %.c
+	$(COMPILE.c) $(OUTPUT_OPTION) $<
+	$(POSTCOMPILE)
+
+$(DEPDIR)/%.d: ;
+.PRECIOUS: $(DEPDIR)/%.d
+include $(wildcard $(patsubst %,$(DEPDIR)/%.d,$(basename $(SRCS))))
