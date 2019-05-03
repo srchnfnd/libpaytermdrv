@@ -76,7 +76,14 @@ int power_onoff_device(int dev_id, int onoff)
 	case DEV_ID_LTE:		//	0
 	case DEV_ID_CDMA:		//	0
 	case DEV_ID_GSM:		//	0
-		ret = ioctl(fd, CTRL_LTE_POWER, &control);
+		if(control) {
+			ret = ioctl(fd, CTRL_LTE_ONOFF, &control);
+			ret = ioctl(fd, CTRL_LTE_POWER, &control);
+		}
+		else {
+			ret = ioctl(fd, CTRL_LTE_ONOFF, &control);
+			ret = ioctl(fd, CTRL_LTE_POWER, &control);
+		}
 		break;
 	case DEV_ID_PSTN:		//	1
 		ret = ioctl(fd, CTRL_PSTN_POWER, &control);

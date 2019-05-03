@@ -10,7 +10,11 @@ export RSYNC_PASSWORD=zoa123
 set -x
 rsync -arv include/ ~/sysroot/usr/include/
 rsync -arv include/ /opt/zec/sysrooti686/usr/include/
-cp libpaytermdrv.so ../smartro6350/lib
-cp libpaytermdrv.so ../paytermsample/lib/ze6350
+for d in ../smartro6350/lib ../paytermsample/lib/ze6350 ../kovan6350/lib ../koces6350/lib
+do
+if [ -d $d ]; then
+cp libpaytermdrv.so  $d
+fi
+done
 
 rsync -arv $libs rsync://root@$PAYTERM_API_SERVER/appfile/lib

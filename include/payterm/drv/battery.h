@@ -18,7 +18,7 @@ int battery_is_attached(void);
 /**
  * @brief   현재 충전중인지 여부를 감지한다. 어댑터가 연결돼 있더라도 조건에 따라 충전이 안될 수
  *          있다.
- * @return  1 충전중, 0 충전중 아님, -1 해당 없음
+ * @return  1 충전중, 0 이면 완충(아답터가 꽂혀있으면 아니면 아무것도 아님), -1 해당 없음.
  */
 int battery_is_charging(void);
 
