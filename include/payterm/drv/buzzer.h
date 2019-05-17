@@ -35,6 +35,8 @@ void buzzer_success(void);
 
 void buzzer_fail(void);
 
+void buzzer_enable(int enable);
+
 #ifdef __cplusplus
 }
 #endif

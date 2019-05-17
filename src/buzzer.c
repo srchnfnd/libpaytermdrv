@@ -4,6 +4,8 @@
 #include "payterm/drv/driver.h"
 #include "driver_ioctl.h"
 
+static unsigned int buzzer_enable_ = 1;
+
 typedef struct _BuzzerControl {
 	unsigned int time;
 	unsigned int frequency;
@@ -13,6 +15,10 @@ typedef struct _BuzzerControl {
 void buzzer_sound(int frequency, int duty_cycle, int time)
 {
 	BuzzerControl control;
+
+	if(!buzzer_enable_)
+		return;
+
 	int fd = driver_get_file_descriptor();
 
 	if(fd < 0) return;
@@ -46,4 +52,9 @@ void buzzer_fail(void)
 	buzzer_sound(400, 50, 50);
 	usleep(50000);
 	buzzer_sound(300, 50, 50);
+}
+
+void buzzer_enable(int enable)
+{
+	buzzer_enable_ = enable;
 }
