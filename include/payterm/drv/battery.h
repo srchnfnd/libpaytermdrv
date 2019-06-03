@@ -30,7 +30,7 @@ int battery_is_adapter_connected(void);
 
 /**
  * @brief   배터리의 잔량을 백분율로 가져온다.
- * @return  -1 이면 해당 없음, 0이면 못가져옴.
+ * @return  -1 이면 해당 없음, 0-100 배터리 레벨.
  */
 int battery_get_level(void);
 
