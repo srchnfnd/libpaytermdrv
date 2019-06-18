@@ -8,10 +8,12 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#define LED_KEY_ALL			0
+//키패드의 모든 키
+#define LED_KEY_ALL		0
+//키패드의 엔터 키
 #define LED_KEY_ENTER		1
-#define LED_KEY_END			2
+//키패드의 종료 키
+#define LED_KEY_END		2
 
 #define CASHDAW_MIN_WIDTH	10
 #define CASHDAW_MAX_WIDTH	300

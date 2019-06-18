@@ -130,6 +130,10 @@ int keypad_backlight_onoff(int sel, int onoff)
 	{
 	case LED_KEY_ALL:
 		ret = ioctl(fd, CTRL_LED_KEY, &control);
+		if(ret != 0) break;
+		ret = ioctl(fd, CTRL_LED_INPUT, &control);
+		if(ret != 0) break;
+		ret = ioctl(fd, CTRL_LED_END, &control);
 		break;
 	case LED_KEY_ENTER:
 		ret = ioctl(fd, CTRL_LED_INPUT, &control);
