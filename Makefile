@@ -51,9 +51,6 @@ SRCS     = $(foreach dir,$(SRCDIRS),$(wildcard $(dir)/*.c))
 OBJS  	 := $(SRCS:%.c=%.o)
 DEPDIR_STAMP = .depdir_stmp
 
-echo:
-	echo $(INCLUDES)
-
 all: $(LIBFILENAME)
 
 $(LIBFILENAME): $(DEPDIR_STAMP) $(OBJS)
