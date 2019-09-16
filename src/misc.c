@@ -496,3 +496,17 @@ void misc_watchdog_set_enabled(int enable)
 		fprintf(stderr, "watchdog enabled=%d\n", enable);
 	}
 }
+
+int misc_set_usb_switch(int module)
+{
+	int ret = 0, control = module;
+	int fd = driver_get_file_descriptor();
+
+	if(fd < 0) return CAT_DRV_FAILURE;
+
+	ret = ioctl(fd, CTRL_USB_SW, &control);
+
+	if(ret < 0) return CAT_DRV_FAILURE;
+
+	return CAT_DRV_SUCCESS;
+}

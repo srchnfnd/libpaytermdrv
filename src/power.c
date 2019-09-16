@@ -102,17 +102,3 @@ int power_onoff_device(int dev_id, int onoff)
 	return CAT_DRV_NOTSUPPORT;
 #endif
 }
-
-int switch_usb_module(int module)
-{
-	int ret = 0, control = module;
-	int fd = driver_get_file_descriptor();
-
-	if(fd < 0) return CAT_DRV_FAILURE;
-
-	ret = ioctl(fd, CTRL_USB_SW, &control);
-
-	if(ret < 0) return CAT_DRV_FAILURE;
-
-	return CAT_DRV_SUCCESS;
-}

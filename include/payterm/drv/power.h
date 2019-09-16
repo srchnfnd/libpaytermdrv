@@ -16,9 +16,6 @@ extern "C" {
 #define DEV_ID_PSTN		3
 #define DEV_ID_ICC		4
 
-#define MODEM_ENABLE		0
-#define WIFI_ENABLE		1
-
 /**
  * @brief	시스템의 전원을 끈다.
  * @return  성공이면 0, 실패면 -1, 미지원 -2
@@ -49,14 +46,6 @@ void power_suspend(void);
  * @return  성공시 0, 실패시 -1, 미지원 -2
  */
 int power_onoff_device(int dev_id, int onoff);
-
-/**
- * @brief   통신용USB장치를 스위칭 한다.
- * @details MODEM과 WIFI장치를 동시에 사용할수 없으므로 스위칭하여 사용한다.
- * @param   module	0: 모뎀, 1:WIFI
- * @return  성공시 0, 실패시 -1, 미지원 -2
- */
-int switch_usb_module(int module);
 #ifdef __cplusplus
 }
 #endif

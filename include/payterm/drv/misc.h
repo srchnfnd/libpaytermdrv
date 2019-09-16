@@ -18,6 +18,9 @@ extern "C" {
 #define CASHDAW_MIN_WIDTH	10
 #define CASHDAW_MAX_WIDTH	300
 
+#define MODEM_ENABLE		0
+#define WIFI_ENABLE		1
+
 void misc_security_clear(void *buf, unsigned char ch, int size);
 
 unsigned long misc_get_tick_count(void);
@@ -137,6 +140,14 @@ void misc_watchdog_set_enabled(int enable);
 
 int misc_watchdog_get_enabled(void);
 
+
+/**
+ * @brief   통신용USB장치를 스위칭 한다.
+ * @details MODEM과 WIFI장치를 동시에 사용할수 없으므로 스위칭하여 사용한다.
+ * @param   module	0: MODEM, 1:WIFI
+ * @return  성공시 0, 실패시 -1, 미지원 -2
+ */
+int misc_set_usb_switch(int module);
 #ifdef __cplusplus
 }
 #endif
