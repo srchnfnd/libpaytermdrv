@@ -8,11 +8,20 @@
 
 #include "payterm/drv/driver.h"
 #include "driver_ioctl.h"
+#ifdef USE_SPAWN
+// libpayterm쪽의 spawn.h에서 가져옴
+int spawn_init(void);
+void spawn_sync(char *cmdline, int shell, char **std_output, int *output_len);
+#endif
 
 static int driver_fd = -1;
 
 int driver_init(void)
 {
+#ifdef USE_SPAWN
+	spawn_init();
+#endif
+
 	if(driver_fd < 0)
 	{
 		driver_fd = open(CAT_DRIVER_PATH, DRV_FILE_OPTION);
@@ -150,8 +159,20 @@ int driver_system_call(const char *format, ...)
     va_end(ap);
 
 	driver_printf("***>%s\n", cmd);
+#ifdef USE_SPAWN
+	char *output;
+	int output_len;
+	spawn_sync(cmd, 1, &output, &output_len);
+	if(output_len)
+	{
+		fwrite(output, 1, output_len, stdout);
+		free(output);
+	}
+#else
+	system(cmd);
+#endif
 
-	return system(cmd);
+	return 0;
 }
 
 int driver_get_hwoption(unsigned int *option)

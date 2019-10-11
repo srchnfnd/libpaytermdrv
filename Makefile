@@ -26,7 +26,7 @@ else
       BOARD_DEF=BOARD_ZE1430
 	endif
 endif
-CFLAGS += -D$(BOARD_DEF)
+CFLAGS += -D$(BOARD_DEF) -DUSE_SPAWN
 
 DESTDIR ?=/home/${USER}/sysroot
 
