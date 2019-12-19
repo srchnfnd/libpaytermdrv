@@ -29,12 +29,11 @@ extern "C" {
  */
 void buzzer_sound(int frequency, int duty_cycle, int time);
 
-void buzzer_beeper(int count);
-
-void buzzer_success(void);
-
-void buzzer_fail(void);
-
+/**
+ * @brief	부저를 총체적으로 끄거나 켠다. enable을 0으로 주면 buzzder_sound()를 호출해도
+ * 			부저가 울리지 않는다. 다시 1로 주면 작동.
+ * @param enable   0: 끔, 0이 아닌 값: 켬
+ */
 void buzzer_enable(int enable);
 
 #ifdef __cplusplus

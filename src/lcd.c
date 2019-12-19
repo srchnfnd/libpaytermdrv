@@ -9,62 +9,7 @@
 #include "payterm/drv/driver.h"
 #include "driver_ioctl.h"
 
-#if !defined(BOARD_ZE1430)
-static int driver_lcd_angle = 0;
-#endif
 static int driver_lcd_brightness = 80;
-
-int lcd_flip(int flip)
-{
-#if !defined(BOARD_ZE1430)
-	int ret;
-	char *lcdfb_env;
-	static int lcd_fd = -1;
-
-	if(lcd_fd < 0)
-	{
-		lcdfb_env = getenv(DEFAULT_LCDENV);
-		if(lcdfb_env)
-		{
-			lcd_fd = open(lcdfb_env, DRV_FILE_OPTION);
-		}
-
-		if(lcd_fd < 0)
-		{
-			lcd_fd = open(DEFAULT_LCDDEV, DRV_FILE_OPTION);
-		}
-
-		if(lcd_fd < 0)
-		{
-			return CAT_DRV_FAILURE;
-		}
-	}
-
-	if(flip == 1) driver_lcd_angle = 180;
-	else driver_lcd_angle = 0;
-
-	ret = ioctl(lcd_fd, 0x4655, &driver_lcd_angle);
-	close(lcd_fd);
-
-	if(ret != 0 ) return CAT_DRV_FAILURE;
-
-	return CAT_DRV_SUCCESS;
-#else
-	(void)flip;
-	return CAT_DRV_NOTSUPPORT;
-#endif
-}
-
-int lcd_is_flipped(void)
-{
-#if !defined(BOARD_ZE1430)
-	if(driver_lcd_angle == 180) return 1;
-
-	return 0;
-#else
-	return CAT_DRV_NOTSUPPORT;
-#endif
-}
 
 int lcd_set_brightness(int brightness)
 {

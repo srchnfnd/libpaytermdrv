@@ -15,49 +15,6 @@
 #define bcd_to_decimal(b)	(((b) & 0xf) + 10 * (((b) >> 4) & 0xf))
 #define decimal_to_bcd(b)	((((b) / 10) << 4) | ((b) % 10))
 
-void misc_security_clear(void *buf, unsigned char ch, int size)
-{
-	char *ptr = (char *)buf;
-
-	memset(ptr, ch, size);
-	memset(ptr, 0xff, size);
-	memset(ptr, ch, size);
-}
-
-unsigned long misc_get_tick_count(void)
-{
-	unsigned long tick;
-	struct tms sys_tms;
-
-	tick = (unsigned long)(times(&sys_tms) * 10L);
-	return tick;
-}
-
-unsigned long misc_tick_timeout(unsigned long start, unsigned long timeout)
-{
-	unsigned long tick, ret;
-
-	tick = misc_get_tick_count();
-	if((start + timeout) < tick)
-	{
-		return 0;
-	}
-
-	ret = (unsigned long)((start + timeout) - tick);
-	return ret;
-}
-
-void misc_sleep(const unsigned long ms)
-{
-	long tick = misc_get_tick_count();
-
-	while(1)
-	{
-		if(misc_tick_timeout(tick, ms) <= 0) break;
-		usleep(1000);
-	}
-}
-
 int misc_ifd_check_contacted(void)
 {
 	int ret, value;
@@ -97,6 +54,9 @@ int misc_num_sam_slots(void)
 
 	return max_channel;
 }
+
+#define CASHDAW_MIN_WIDTH	10
+#define CASHDAW_MAX_WIDTH	300
 
 void misc_cashdrawer_open(int width)
 {
@@ -278,69 +238,6 @@ int misc_adc_read(int ch)
 	return value;
 }
 #endif
-
-int misc_cpu_led(const int control)
-{
-#if defined(BOARD_ZE1430)
-	int ret, value = control;
-	int fd = driver_get_file_descriptor();
-
-	if(fd < 0) return CAT_DRV_FAILURE;
-
-	ret = ioctl(fd, CTRL_SET_CPU_ALIVE, &value);
-	if(ret != 0) return CAT_DRV_FAILURE;
-
-	return CAT_DRV_SUCCESS;
-#else
-	(void)control;
-	return -2;
-#endif
-}
-
-int misc_icc_led(const int led, const int control)
-{
-	int ret, value = control;
-	int fd = driver_get_file_descriptor();
-
-	if(fd < 0) return CAT_DRV_FAILURE;
-
-	if(led == 0)
-		ret = ioctl(fd, CTRL_ICC_SET_LED1, &value);
-	else
-		ret = ioctl(fd, CTRL_ICC_SET_LED2, &value);
-	if(ret != 0) return CAT_DRV_FAILURE;
-
-	return CAT_DRV_SUCCESS;
-}
-
-int misc_nfc_led(const int led, const int control)
-{
-#if defined(BOARD_ZE1430)
-	int ret, value = control;
-	int fd = driver_get_file_descriptor();
-
-	if(fd < 0) return CAT_DRV_FAILURE;
-
-	if(led == 0)
-		ret = ioctl(fd, CTRL_NFC_SET_LED1, &value);
-	else
-	if(led == 1)
-		ret = ioctl(fd, CTRL_NFC_SET_LED2, &value);
-	else
-	if(led == 2)
-		ret = ioctl(fd, CTRL_NFC_SET_LED3, &value);
-	else
-	if(led == 3)
-		ret = ioctl(fd, CTRL_NFC_SET_LED4, &value);
-	if(ret != 0) return CAT_DRV_FAILURE;
-
-	return CAT_DRV_SUCCESS;
-#else
-	(void)led;
-	(void)control;
-	return -2;
-#endif
-}
 
 #define DEFAULT_ICCENV			"CAT_IFD_EVENT_DEV"
 

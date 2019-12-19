@@ -210,10 +210,6 @@ int driver_init(void);
  */
 int driver_get_version(char *buffer, int buffer_size);
 
-int driver_get_option(unsigned int *option, int option_no);
-
-int driver_get_hwoption(unsigned int *option);
-
 #ifndef MIN
 #define MIN(a, b) (((a)<(b)) ? (a) : (b))
 #endif

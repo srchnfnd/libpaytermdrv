@@ -11,19 +11,6 @@ extern "C" {
 #endif
 
 /**
- * @brief   화면 전체를 180도 돌린다.
- * @param   flip 0이면 정상화면으로, 1이면 뒤집힌 상태로
- * @return  성공시 0, 실패시 -1, 미지원 -2
- */
-int lcd_flip(int flip);
-
-/**
- * @brief   화면 전체가 180도 돌려진 상태인지를 감지한다.
- * @return  0이면 뒤집힌 상태 아님, 1이면 뒤집힌 상태, 미지원 -2
- */
-int lcd_is_flipped(void);
-
-/**
  * @brief   LCD화면의 밝기를 조절한다.
  * @details 선명도(contrast) 조절은 따로 없음.
  * @param   brightness 밝기 0~100

@@ -52,40 +52,6 @@ int serial_signpad_open(void)
 #endif
 }
 
-int serial_com1_open(void)
-{
-#if defined(BOARD_ZE1430)
-	int fd = -1;
-
-	fd = open(DEFAULT_SERIAL_COM1, DRV_UART_FILE_OPTION);
-	if(fd >= 0)
-	{
-		serial_config(fd, B115200, CS8, 0, 0);
-	}
-
-	return fd;
-#else
-	return -1;
-#endif
-}
-
-int serial_com2_open(void)
-{
-#if defined(BOARD_ZE1430)
-	int fd = -1;
-
-	fd = open(DEFAULT_SERIAL_COM2, DRV_UART_FILE_OPTION);
-	if(fd >= 0)
-	{
-		serial_config(fd, B38400, CS8, 0, 0);
-	}
-
-	return fd;
-#else
-	return -1;
-#endif
-}
-
 int serial_config(int fd, int baud, int bits, int parity, int stop)
 {
 	struct termios newtio;

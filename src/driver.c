@@ -58,21 +58,21 @@ int driver_get_version(char *buffer, int buffer_size)
 	return CAT_DRV_SUCCESS;
 }
 
-int driver_get_option(unsigned int *option, int option_no)
-{
-	int ret;
-	unsigned int value = option_no;
-
-	ret = ioctl(driver_fd, CTRL_GET_OPTIONS, &value);
-	if(ret != 0)
-	{
-		return CAT_DRV_FAILURE;
-	}
-
-	*option = value;
-
-	return CAT_DRV_SUCCESS;
-}
+//int driver_get_option(unsigned int *option, int option_no)
+//{
+//	int ret;
+//	unsigned int value = option_no;
+//
+//	ret = ioctl(driver_fd, CTRL_GET_OPTIONS, &value);
+//	if(ret != 0)
+//	{
+//		return CAT_DRV_FAILURE;
+//	}
+//
+//	*option = value;
+//
+//	return CAT_DRV_SUCCESS;
+//}
 
 /*---------------------------------------------------------------------------*/
 int driver_get_file_descriptor(void)
@@ -174,25 +174,25 @@ int driver_system_call(const char *format, ...)
 
 	return 0;
 }
-
-int driver_get_hwoption(unsigned int *option)
-{
-#if defined (BOARD_ZE1430)
-	int ret;
-	unsigned int value;
-
-	ret = ioctl(driver_fd, CTRL_GET_HW_VER, &value);
-	if(ret != 0)
-	{
-		return CAT_DRV_FAILURE;
-	}
-
-	*option = value;
-
-	return CAT_DRV_SUCCESS;
-#else
-	(void)option;
-	return CAT_DRV_NOTSUPPORT;
-#endif
-}
+//
+//int driver_get_hwoption(unsigned int *option)
+//{
+//#if defined (BOARD_ZE1430)
+//	int ret;
+//	unsigned int value;
+//
+//	ret = ioctl(driver_fd, CTRL_GET_HW_VER, &value);
+//	if(ret != 0)
+//	{
+//		return CAT_DRV_FAILURE;
+//	}
+//
+//	*option = value;
+//
+//	return CAT_DRV_SUCCESS;
+//#else
+//	(void)option;
+//	return CAT_DRV_NOTSUPPORT;
+//#endif
+//}
 

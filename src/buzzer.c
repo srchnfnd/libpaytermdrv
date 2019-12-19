@@ -29,31 +29,6 @@ void buzzer_sound(int frequency, int duty_cycle, int time)
 	ioctl(fd, CTRL_BUZ_SET_FREQ, &control);
 }
 
-void buzzer_beeper(int count)
-{
-	while(count--)
-	{
-		buzzer_sound(900, 50, 50);
-		usleep(50000);
-	}
-}
-
-void buzzer_success(void)
-{
-	buzzer_sound(900, 50, 50);
-	usleep(50000);
-	buzzer_sound(1000, 50, 50);
-	usleep(50000);
-	buzzer_sound(1200, 50, 50);
-}
-
-void buzzer_fail(void)
-{
-	buzzer_sound(400, 50, 50);
-	usleep(50000);
-	buzzer_sound(300, 50, 50);
-}
-
 void buzzer_enable(int enable)
 {
 	buzzer_enable_ = enable;

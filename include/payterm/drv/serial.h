@@ -38,9 +38,6 @@ int serial_signpad_open(void);
  */
 int serial_config(int fd, int baud, int bits, int parity, int stop);
 
-int serial_com1_open(void);
-int serial_com2_open(void);
-
 #ifdef __cplusplus
 }
 #endif

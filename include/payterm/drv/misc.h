@@ -15,19 +15,8 @@ extern "C" {
 //키패드의 종료 키
 #define LED_KEY_END		2
 
-#define CASHDAW_MIN_WIDTH	10
-#define CASHDAW_MAX_WIDTH	300
-
 #define MODEM_ENABLE		0
 #define WIFI_ENABLE		1
-
-void misc_security_clear(void *buf, unsigned char ch, int size);
-
-unsigned long misc_get_tick_count(void);
-
-unsigned long misc_tick_timeout(unsigned long start, unsigned long timeout);
-
-void misc_sleep(const unsigned long ms);
 
 /**
  * @brief   특정 SAM slot 을 선택된 상태로 설정한다.
@@ -83,12 +72,6 @@ int misc_rtc_get(char *buff, int buffsize);
  */
 int misc_rtc_set(const char *buff);
 
-int misc_cpu_led(const int control);
-
-int misc_icc_led(const int led, const int control);
-
-int misc_nfc_led(const int led, const int control);
-
 /**
  * @brief	IC 카드 삽입상태를 파악한다(폴링방식)
  *
@@ -142,8 +125,8 @@ int misc_watchdog_get_enabled(void);
 
 
 /**
- * @brief   통신용USB장치를 스위칭 한다.
- * @details MODEM과 WIFI장치를 동시에 사용할수 없으므로 스위칭하여 사용한다.
+ * @brief   USB Switcher를 사용한 경우 USB장치를 스위칭 한다.
+ * @details 예컨대, MODEM과 WIFI장치가 Switcher로 연결되어있는 경우 사용
  * @param   module	0: MODEM, 1:WIFI
  * @return  성공시 0, 실패시 -1, 미지원 -2
  */
