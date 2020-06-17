@@ -1,6 +1,6 @@
 CC=arm-zec-linux-gnueabi-gcc
 CXX=arm-zec-linux-gnueabi-g++
-CXXFLAGS=-std=c++11 -g -Wall -W -O0
+CXXFLAGS=-std=c++11 -Wall -W
 AR=arm-zec-linux-gnueabi-ar
 RANLIB=arm-zec-linux-gnueabi-ranlib
 OBJCOPY=arm-zec-linux-gnueabi-objcopy
@@ -14,7 +14,7 @@ CFLAGS += -g -O0 -Wall -W -fPIC
 #CFLAGS += -I/home/${USER}/sysroot/usr/include
 LDFLAGS += -L/home/yhkim/sysroot/usr/lib
 else
-CFLAGS += -g -O0 -Wall -W -fPIC
+CFLAGS += -g -Os -Wall -W -fPIC
 endif
 
 board ?= ze6350
@@ -55,9 +55,13 @@ all: $(LIBFILENAME)
 
 $(LIBFILENAME): $(DEPDIR_STAMP) $(OBJS)
 	$(CC) -shared -fPIC -Wl,-soname,$(LIBSONAME) -o $(LIBFILENAME) $(OBJS)
+ifeq ($(debug),1)
 	@$(OBJCOPY) --only-keep-debug $(LIBFILENAME) $(LIBFILENAME).debug
 	@$(STRIP) --strip-debug --strip-unneeded $(LIBFILENAME) 
 	@$(OBJCOPY) --add-gnu-debuglink $(LIBFILENAME).debug $(LIBFILENAME)
+else
+	@$(STRIP) --strip-debug --strip-unneeded $(LIBFILENAME)
+endif
 
 $(LIBNAME): $(DEPDIR_STAMP) $(OBJS) 
 	$(AR) -r $@ $(OBJS)
