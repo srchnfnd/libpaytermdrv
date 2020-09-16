@@ -56,6 +56,10 @@
 #define DEFAULT_SERIAL_COM2		"/dev/ttyS3"
 #endif
 
+#if defined(BOARD_ZE6350)
+#define DEFAULT_SERIAL_SCANNER	"/dev/ttyS9"
+#endif
+
 /*---------------------------------------------------------------------------*/
 #define DRV_FILE_OPTION			(O_RDWR | O_NONBLOCK)
 #define DRV_UART_FILE_OPTION	(O_RDWR | O_NONBLOCK | O_NOCTTY)

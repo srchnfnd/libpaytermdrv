@@ -181,6 +181,7 @@
 #include "power.h"
 #include "printer.h"
 #include "serial.h"
+#include "qrscanner.h"
 #ifndef INIT_H_
 #define INIT_H_
 #ifdef __cplusplus

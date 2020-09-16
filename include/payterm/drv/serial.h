@@ -33,6 +33,12 @@ int serial_modem_open(void);
 int serial_signpad_open(void);
 
 /**
+ * @brief   바코드 스캐너에 대한 시리얼포트를 연다.
+ * @return  cfsetspeed(), tcsetattr() 처리된 파일디스크립터
+ */
+int serial_scanner_open(void);
+
+/**
  * @brief   시리얼포트의 통신 방식을 설정 한다.
  *
  */
