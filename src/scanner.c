@@ -3,7 +3,7 @@
 #include "payterm/drv/driver.h"
 #include "driver_ioctl.h"
 
-int bar_trig_on()
+int scanner_trig_on()
 {
 #if defined(BOARD_ZE6350)
 	int ret, control = 1;
@@ -19,7 +19,7 @@ int bar_trig_on()
 #endif
 }
 
-int bar_trig_off()
+int scanner_trig_off()
 {
 #if defined(BOARD_ZE6350)
 	int ret, control = 0;
