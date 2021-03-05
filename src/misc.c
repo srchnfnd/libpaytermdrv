@@ -407,3 +407,38 @@ int misc_set_usb_switch(int module)
 
 	return CAT_DRV_SUCCESS;
 }
+
+int misc_get_hw_version(int *hw_ver)
+{
+	if (hw_ver == NULL)
+		return CAT_DRV_FAILURE;
+
+#if 1//defined(BOARD_ZE6350)
+	int ret, value;
+	if (driver_init() != CAT_DRV_SUCCESS)
+	{
+		fprintf(stderr, "%s: Failed to driver_init\n", __FUNCTION__);
+		return CAT_DRV_FAILURE;
+	}
+
+	int fd = driver_get_file_descriptor();
+	if (fd < 0)
+	{
+		fprintf(stderr, "%s: Failed to driver_get_file_descriptor\n",
+				__FUNCTION__);
+		return CAT_DRV_FAILURE;
+	}
+
+	ret = ioctl(fd, CTRL_GET_HW_VERSION, &value);
+	if (ret != 0)
+	{
+		fprintf(stderr, "%s: Failed to ioctl\n", __FUNCTION__);
+		return CAT_DRV_FAILURE;
+	}
+
+	*hw_ver = value;
+	return CAT_DRV_SUCCESS;
+#else
+	return CAT_DRV_NOTSUPPORT;
+#endif
+}
