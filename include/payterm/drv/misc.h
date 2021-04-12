@@ -132,13 +132,6 @@ int misc_watchdog_get_enabled(void);
  */
 int misc_set_usb_switch(int module);
 
-/**
- * @brief	하드웨어 PCB 버전을 가져온다.
- * @details	ze6350 => 000, ze6350B => 001을 가져온다.
- * @param	하드웨어 버전을 받아올 변수
- * @return  성공시 0, 실패시 -1, 미지원 -2
- */
-int misc_get_hw_version(int *hw_ver);
 #ifdef __cplusplus
 }
 #endif
