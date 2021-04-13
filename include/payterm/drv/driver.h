@@ -204,7 +204,8 @@ int driver_init(void);
 
 /**
  * @brief   드라이버의 버전 식별 문자열을 가져온다.
- * @details TODO: 문자열의 형식, 의미를 결정해야함.
+ * @details 문자열의 형식은 [모델명][ ]v[하드웨어 버전][드라이버 버전]이다.
+ * 			정규식으로는 "(^[0-9A-Za-z]+) v([0-9]{1}).([0-9]{2})"와 같다.
  * @param   buffer      버전 문자열을 받을 버퍼
  * @param   buffer_size 버퍼의 길이
  * @return  성공시 0, 실패시 -1
