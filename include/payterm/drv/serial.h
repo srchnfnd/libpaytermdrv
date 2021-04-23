@@ -39,6 +39,16 @@ int serial_signpad_open(void);
 int serial_scanner_open(void);
 
 /**
+ * @brief   임의의 시리얼 포트를 연다.
+ * @param	baud  	speed_t 타입의 octal value
+ * @param	bits	character size. 일반적으로 8.
+ * @param	parity	현재까지 미지원 default none
+ * @param	stop	현재까지 미지원 0이 아닌 값을 주면 내부적으로 1비트
+ * @return  serial_config() 처리된 파일디스크립터. 실패시 -1.
+ */
+int serial_open(const char *dev_path, unsigned int/* speed_t */ baud, int bits, int parity, int stop);
+
+/**
  * @brief   시리얼포트의 통신 방식을 설정 한다.
  *
  */

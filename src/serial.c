@@ -69,6 +69,19 @@ int serial_scanner_open(void)
 #endif
 }
 
+int serial_open(const char *dev_path, unsigned int /*speed_t */ baud, int bits, int parity, int stop)
+{
+	(void) parity;
+	(void) stop;
+	int fd = -1;
+	fd = open(dev_path, DRV_UART_FILE_OPTION);
+	if(fd >= 0)
+	{
+		serial_config(fd, baud, bits, 0, 0);
+	}
+	return fd;
+}
+
 int serial_config(int fd, int baud, int bits, int parity, int stop)
 {
 	struct termios newtio;
