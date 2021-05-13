@@ -5,7 +5,6 @@
 
 int power_off(void)
 {
-#if !defined(BOARD_ZE1430)
 	int ret, control = 0;
 	int fd = driver_get_file_descriptor();
 
@@ -15,9 +14,6 @@ int power_off(void)
 	if(ret != 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 int power_reset(void)
@@ -46,7 +42,6 @@ int power_reset(void)
 
 void power_suspend(void)
 {
-#if !defined(BOARD_ZE1430)
 	lcd_backlight_onoff(0);
 
 	// lte(cdma/gsm) sleep mode enable
@@ -60,12 +55,10 @@ void power_suspend(void)
 	power_onoff_device(DEV_ID_ICC, 1);
 
 	lcd_backlight_onoff(1);
-#endif
 }
 
 int power_onoff_device(int dev_id, int onoff)
 {
-#if !defined(BOARD_ZE1430)
 	int ret = 0, control = onoff;
 	int fd = driver_get_file_descriptor();
 
@@ -96,9 +89,4 @@ int power_onoff_device(int dev_id, int onoff)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	(void)dev_id;
-	(void)onoff;
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }

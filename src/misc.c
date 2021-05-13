@@ -60,7 +60,6 @@ int misc_num_sam_slots(void)
 
 void misc_cashdrawer_open(int width)
 {
-#if !defined(BOARD_ZE1430)
 	int pulse_width = width;
 	int fd = driver_get_file_descriptor();
 
@@ -73,14 +72,10 @@ void misc_cashdrawer_open(int width)
 		pulse_width = CASHDAW_MAX_WIDTH;
 
 	ioctl(fd, CTRL_CASHDRAWER_OPEN, &pulse_width);
-#else
-	(void)width;
-#endif
 }
 
 int keypad_backlight_onoff(int sel, int onoff)
 {
-#if !defined(BOARD_ZE1430)
 	int ret = -1, control = onoff;
 	int fd = driver_get_file_descriptor();
 
@@ -105,11 +100,6 @@ int keypad_backlight_onoff(int sel, int onoff)
 	if(ret != 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	(void)sel;
-	(void)onoff;
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 int misc_rtc_get(char *buff, int buffsize)
@@ -201,7 +191,6 @@ int misc_rtc_set(const char *buff)
 	return CAT_DRV_SUCCESS;
 }
 
-#if !defined(BOARD_ZE5300)
 int misc_adc_read(int ch)
 {
 	FILE *fp;
@@ -237,7 +226,6 @@ int misc_adc_read(int ch)
 
 	return value;
 }
-#endif
 
 #define DEFAULT_ICCENV			"CAT_IFD_EVENT_DEV"
 
@@ -247,7 +235,6 @@ int misc_adc_read(int ch)
 static int driver_ifd_event_fd = -1;
 int misc_ifd_get_contact_event_fd()
 {
-#ifdef BOARD_ZE6350
 	char *env;
 	if(driver_ifd_event_fd < 0)
 	{
@@ -268,14 +255,10 @@ int misc_ifd_get_contact_event_fd()
 	}
 
 	return driver_ifd_event_fd;
-#else
-	return -1;
-#endif
 }
 
 int misc_ifd_read_contact_event(int event_fd, int *status)
 {
-#ifdef BOARD_ZE6350
 	int ret;
 	struct input_event ev;
 	struct timeval tout;
@@ -320,9 +303,6 @@ int misc_ifd_read_contact_event(int event_fd, int *status)
 		return CAT_DRV_SUCCESS;
 
 	return CAT_DRV_FAILURE;
-#else
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 static int wd_fd = -1;

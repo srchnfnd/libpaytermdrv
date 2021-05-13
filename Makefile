@@ -19,13 +19,10 @@ endif
 
 board ?= ze6350
 BOARD_DEF=BOARD_ZE6350
-ifeq ($(board),ze5300)
-    BOARD_DEF=BOARD_ZE5300
-else
-	ifeq ($(board),ze1430)
-      BOARD_DEF=BOARD_ZE1430
-	endif
+ifeq ($(board),ze6350)
+	BOARD_DEF=BOARD_ZE6350
 endif
+
 CFLAGS += -D$(BOARD_DEF) -DUSE_SPAWN
 
 DESTDIR ?=/home/${USER}/sysroot

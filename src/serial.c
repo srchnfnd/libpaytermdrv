@@ -20,7 +20,6 @@ int serial_icc_open(void)
 
 int serial_modem_open(void)
 {
-#if !defined(BOARD_ZE1430)
 	int fd = -1;
 
 	fd = open(DEFAULT_SERIAL_MODEM, DRV_UART_FILE_OPTION);
@@ -30,14 +29,10 @@ int serial_modem_open(void)
 	}
 
 	return fd;
-#else
-	return -1;
-#endif
 }
 
 int serial_signpad_open(void)
 {
-#if !defined(BOARD_ZE1430)
 	int fd = -1;
 
 	fd = open(DEFAULT_SERIAL_PINPAD, DRV_UART_FILE_OPTION);
@@ -47,14 +42,10 @@ int serial_signpad_open(void)
 	}
 
 	return fd;
-#else
-	return -1;
-#endif
 }
 
 int serial_scanner_open(void)
 {
-#if defined(BOARD_ZE6350)
 	int fd = -1;
 
 	fd = open(DEFAULT_SERIAL_SCANNER, DRV_UART_FILE_OPTION);
@@ -64,9 +55,6 @@ int serial_scanner_open(void)
 	}
 
 	return fd;
-#else
-	return -1;
-#endif
 }
 
 int serial_open(const char *dev_path, unsigned int /*speed_t */ baud, int bits, int parity, int stop)

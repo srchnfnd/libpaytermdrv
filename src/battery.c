@@ -5,34 +5,23 @@
 #include "driver_ioctl.h"
 #include <time.h>
 
-#if defined(BOARD_ZE6350)
 extern int misc_adc_read(int ch);
-#endif
 
 int battery_is_attached(void)
 {
-#if defined(BOARD_ZE5300) || defined(BOARD_ZE6350)
 	/*
-	#ifdef BOARD_ZE5300
-		int ret = 1;
-	#else
 		int ret, value;
 
 		value = misc_adc_read(3);
 		ret = (value > 3000) ? 0 : 1;
-	#endif
 		return ret;
 	*/
 	return 1;
-#else
-	return -1;
-#endif
 
 }
 
 int battery_is_charging(void)
 {
-#if !defined(BOARD_ZE1430)
 	int ret, value;
 	int fd = driver_get_file_descriptor();
 
@@ -42,14 +31,10 @@ int battery_is_charging(void)
 	if(ret != 0 || value != 1) return 0;
 
 	return 1;	// Charging...
-#else
-	return -1;
-#endif
 }
 
 int battery_is_adapter_connected(void)
 {
-#if !defined(BOARD_ZE1430)
 	int ret, value;
 	int fd = driver_get_file_descriptor();
 
@@ -59,9 +44,6 @@ int battery_is_adapter_connected(void)
 	if(ret != 0 || value != 0) return 0;
 
 	return 2;	// Connected.
-#else
-	return -1;
-#endif
 }
 
 int charging_ic_st = 0;
@@ -89,7 +71,6 @@ get_ticks(tick_time *start)
 
 int adapter_or_usb_connected(void)
 {
-#if !defined(BOARD_ZE1430)
 	int ret, value, vbus=0;
 	int fd = driver_get_file_descriptor();
 
@@ -173,14 +154,10 @@ int adapter_or_usb_connected(void)
 	{
 		return battery_is_adapter_connected();
 	}
-#else
-	return -1;
-#endif
 }
 
 int usb_qc_change(int qc_chg)
 {
-#if !defined(BOARD_ZE1430)
 	int ret, value;
 	int fd = driver_get_file_descriptor();
 
@@ -206,24 +183,17 @@ int usb_qc_change(int qc_chg)
 	{
 		return 1;
 	}
-#else
-	return -1;
-#endif
 }
 
 static int batt_adc_ = 0;
 
 int battery_get_level(void)
 {
-#if defined(BOARD_ZE1430)
-	return -1;
-#else
 	int ret, value;
 	int fd = driver_get_file_descriptor();
 
 	if(fd < 0) return CAT_DRV_FAILURE;
 
-#if !defined(BOARD_ZE5300)
 	ret = misc_adc_read(0);
 
 	value = (ret < 0) ? 0 : ret;
@@ -236,16 +206,6 @@ int battery_get_level(void)
 		return CAT_DRV_FAILURE;
 	}
 	batt_adc_ = value;
-#else
-	ret = ioctl(fd, CTRL_GET_BATTERY, &value);
-	if(ret != 0 || value < 0)
-	{
-		driver_printf("Battery Status - check fail\n");
-		return CAT_DRV_FAILURE;
-	}
-#endif
-
-#if defined(BOARD_ZE6350)
 
 	if (!value)
 		return 0;
@@ -265,23 +225,6 @@ int battery_get_level(void)
 	if(ret < 0)
 		return 0;
 	return ret;
-#else
-	//driver_printf("%s(%4d)\n", __func__, value);
-	for(i = 1; i < 100; i++)
-	{
-		batt_spend = battery_spend[i];
-
-		if(batt_spend > value)
-		{
-			charging_state = i;
-			break;
-		}
-	}
-	if(i == 100) charging_state = 100;
-
-	return charging_state;
-#endif
-#endif
 }
 
 int battery_get_adc(void)

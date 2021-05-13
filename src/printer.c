@@ -17,19 +17,13 @@ typedef struct _PrinterData {
 	unsigned char	*data;
 } PrinterData;
 
-#if !defined(BOARD_ZE1430)
 static int driver_prt_event_fd = -1;
 static PrinterOptions opt_save;
-#endif
 
-
-#if defined(BOARD_ZE6350)
 extern int misc_adc_read(int ch);
-#endif
 
 int printer_get_event_fd(void)
 {
-#if !defined(BOARD_ZE1430)
 	char *printer_env;
 
 	if(driver_prt_event_fd < 0)
@@ -52,22 +46,16 @@ int printer_get_event_fd(void)
 	}
 
 	return driver_prt_event_fd;
-#else
-	return -1;
-#endif
 }
 
 int printer_get_status(PrinterStatus *st)
 {
-#if !defined(BOARD_ZE1430)
 	int ret;
 	int fd = driver_get_file_descriptor();
 
 	if(fd < 0) return CAT_DRV_FAILURE;
 
-#if !defined(BOARD_ZE5300)
 	misc_adc_read(2);
-#endif
 
 	ret = ioctl(fd, CTRL_PRT_GET_STATUS, &st->error);
 	if(ret < 0) return CAT_DRV_FAILURE;
@@ -76,15 +64,10 @@ int printer_get_status(PrinterStatus *st)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	(void)st;
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 int printer_get_status_event(int event_fd, PrinterStatus *st)
 {
-#if !defined(BOARD_ZE1430)
 	int ret;
 	struct input_event ev;
 	struct timeval tout;
@@ -92,10 +75,6 @@ int printer_get_status_event(int event_fd, PrinterStatus *st)
 	int fd = driver_get_file_descriptor();
 
 	if(fd < 0) return CAT_DRV_FAILURE;
-
-#if !defined(BOARD_ZE5300)
-//	misc_adc_read(2);
-#endif
 
 	FD_ZERO(&read_fds);
 	FD_SET(event_fd, &read_fds);
@@ -125,16 +104,10 @@ int printer_get_status_event(int event_fd, PrinterStatus *st)
 	}
 
 	return ret;
-#else
-	(void)event_fd;
-	(void)st;
-	return -2;
-#endif
 }
 
 void printer_init_options(PrinterOptions *opt)
 {
-#if !defined(BOARD_ZE1430)
 	int ret;
 	int fd = driver_get_file_descriptor();
 
@@ -147,31 +120,23 @@ void printer_init_options(PrinterOptions *opt)
 
 	if(fd < 0) return;
 
-#if !defined(BOARD_ZE5300)
 	misc_adc_read(2);
-#endif
 
 	ret = ioctl(fd, CTRL_PRT_FLUSH, NULL);
 //	if(ret < 0) return;
 
 	ret = printer_set_options(opt);
 	if(ret < 0) return;
-#else
-	(void)opt;
-#endif
 }
 
 int printer_set_options(PrinterOptions *opt)
 {
-#if !defined(BOARD_ZE1430)
 	int ret = 0;
 	int fd = driver_get_file_descriptor();
 
 	if(fd < 0) return CAT_DRV_FAILURE;
 
-#if defined(BOARD_ZE6350)
 	misc_adc_read(2);
-#endif
 
 //	driver_printf("speed   = %d -> %d\n", opt_save.speed, opt->speed);
 //	driver_printf("density = %d -> %d\n", opt_save.density, opt->density);
@@ -209,15 +174,10 @@ int printer_set_options(PrinterOptions *opt)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	(void)opt;
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 int printer_move_paper(int direction, int steps)
 {
-#if !defined(BOARD_ZE1430)
 	int ret;
 	PrinterData control;
 	int fd = driver_get_file_descriptor();
@@ -231,16 +191,10 @@ int printer_move_paper(int direction, int steps)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	(void)direction;
-	(void)steps;
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 int printer_cut_paper(int mode)
 {
-#if !defined(BOARD_ZE1430)
 	int ret, cut = mode;
 	int fd = driver_get_file_descriptor();
 
@@ -250,15 +204,10 @@ int printer_cut_paper(int mode)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	(void)mode;
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 int printer_get_pixel_width(void)
 {
-#if !defined(BOARD_ZE1430)
 	int ret, width;
 	int fd = driver_get_file_descriptor();
 
@@ -268,14 +217,10 @@ int printer_get_pixel_width(void)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return width;
-#else
-	return 0;
-#endif
 }
 
 int printer_print_image(unsigned char *data, unsigned int height)
 {
-#if !defined(BOARD_ZE1430)
 	int ret;
 	PrinterData image;
 	int fd = driver_get_file_descriptor();
@@ -289,18 +234,9 @@ int printer_print_image(unsigned char *data, unsigned int height)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
-#else
-	(void)data;
-	(void)height;
-	return CAT_DRV_NOTSUPPORT;
-#endif
 }
 
 int printer_get_cut_margin(void)
 {
-#if defined(BOARD_ZE6350)
 	return 100;
-#else
-	return 80;
-#endif
 }
