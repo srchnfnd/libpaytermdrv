@@ -154,6 +154,8 @@
 #define CTRL_DEBUG_MODE			CTRL_GPIO_VALUE + 0x19
 #define CTRL_USB_SW				CTRL_GPIO_VALUE + 0x22	//Switch USB(High: WIFI / Low: MODEM)
 #define CTRL_GET_CHARGING_IC	CTRL_GPIO_VALUE + 0x23	//charging ic status high:charging low:no-charging
+#define CTRL_QC_CHG				CTRL_GPIO_VALUE + 0x24
+#define CTRL_GET_VBUS			CTRL_GPIO_VALUE + 0x25
 #else // BOARD_ZE1430
 #define CTRL_ICC_GET_INS		CTRL_GPIO_VALUE + 0x01
 #define CTRL_ICC_SEL_SLOT		CTRL_GPIO_VALUE + 0x02
