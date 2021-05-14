@@ -139,6 +139,7 @@
 
 /*---------------------------------------------------------------------------*/
 extern int driver_get_file_descriptor(void);
+extern int driver_get_pcb_version(void);
 extern int driver_printf(const char *format, ...);
 extern void driver_dump(const char *title, void *buff, int len);
 extern int driver_system_call(const char *format, ...);

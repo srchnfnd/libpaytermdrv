@@ -73,19 +73,13 @@ int adapter_or_usb_connected(void)
 {
 	int ret, value, vbus=0;
 	int fd = driver_get_file_descriptor();
+	int pcb_ver = driver_get_pcb_version();
 
 	if(fd < 0) return CAT_DRV_FAILURE;
-
-	// TODO: 모델별, pcb 버전 별 구분
-#if 1
-	value = 1;
-#else
-	ret = ioctl(fd, CTRL_GET_HW_VERSION, &value);
-	if(ret != 0) return 0;
-#endif
+	if(pcb_ver < 0) return CAT_DRV_FAILURE;
 
 	//USB충전 기능 추가 하면서 001버전으로 올라감. 000버전은 어댑터만 체크.
-	if(value > 0)
+	if(pcb_ver > 0)
 	{
 		ret = ioctl(fd, CTRL_GET_ADAPTER_STAT, &value);
 		if(ret == 0 && value == 0) return 2;
@@ -158,21 +152,15 @@ int adapter_or_usb_connected(void)
 
 int usb_qc_change(int qc_chg)
 {
-	int ret, value;
+	int ret;
 	int fd = driver_get_file_descriptor();
+	int pcb_ver = driver_get_pcb_version();
 
 	if(fd < 0) return CAT_DRV_FAILURE;
-
-	// TODO: 모델별, pcb 버전 별 구분
-#if 1
-	value = 1;
-#else
-	ret = ioctl(fd, CTRL_GET_HW_VERSION, &value);
-	if(ret != 0) return 0;
-#endif
+	if(pcb_ver < 0) return CAT_DRV_FAILURE;
 
 	//USB충전 기능 추가 하면서 001버전으로 올라감. 000버전은 어댑터만 체크.
-	if(value > 0)
+	if(pcb_ver > 0)
 	{
 		ret = ioctl(fd, CTRL_QC_CHG, &qc_chg);
 		if(ret != 0) return 0;

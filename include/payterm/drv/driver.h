@@ -202,15 +202,19 @@ extern "C" {
 
 int driver_init(void);
 
+typedef enum
+{
+	ZE6350 = 0,
+	ZE7240 = 1,
+} ZecModel;
 /**
- * @brief   드라이버의 버전 식별 문자열을 가져온다.
- * @details 문자열의 형식은 [모델명][ ]v[하드웨어 버전][드라이버 버전]이다.
- * 			정규식으로는 "(^[0-9A-Za-z]+) v([0-9]{1}).([0-9]{2})"와 같다.
- * @param   buffer      버전 문자열을 받을 버퍼
- * @param   buffer_size 버퍼의 길이
- * @return  성공시 0, 실패시 -1
+ * @brief	드라이버 버전 정보를 가져온다.
+ * @param	zec_modl	모델 구분
+ * @param	pcb_ver		PCB 버전
+ * @param	drv_ver		드라이버 버전
+ * @return	성공시 0, 실패시 -1
  */
-int driver_get_version(char *buffer, int buffer_size);
+int driver_get_version(ZecModel *zec_model, int *pcb_ver, int *drv_ver);
 
 #ifndef MIN
 #define MIN(a, b) (((a)<(b)) ? (a) : (b))

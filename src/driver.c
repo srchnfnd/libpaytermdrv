@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <sys/ioctl.h>
+#include <regex.h>
 
 #include "payterm/drv/driver.h"
 #include "driver_ioctl.h"
@@ -39,23 +40,65 @@ int driver_init(void)
 	return CAT_DRV_SUCCESS;
 }
 
-int driver_get_version(char *buffer, int buffer_size)
+int driver_get_version(ZecModel *zec_model, int *pcb_ver, int *drv_ver)
 {
-	char version[128];
-	int ret, s_len, cplen;
+	char version[128] = {0};
+	int ret = 0;
+	regex_t regex;
+	const int nmatch = 4;
+	regmatch_t pmatch[4];
+	const char * pattern = "(^[0-9A-Za-z]+) v([0-9]{1}).([0-9]*)";
 
 	ret = ioctl(driver_fd, CTRL_GET_VERSION, &version);
 	if(ret != 0)
 	{
 		return CAT_DRV_FAILURE;
 	}
-	s_len = strlen(version);
 
-	cplen = MIN(s_len, buffer_size - 1);
-	strncpy(buffer, version, cplen);
-	buffer[cplen] = '\0';
+	ret = regcomp(&regex, pattern, REG_EXTENDED);
+	if (ret != 0)
+	{
+		return CAT_DRV_FAILURE;
+	}
 
-	return CAT_DRV_SUCCESS;
+	ret = regexec(&regex, version, nmatch, pmatch, 0);
+	if (ret != 0)
+	{
+		regfree(&regex);
+		return CAT_DRV_FAILURE;
+	}
+	else
+	{
+		// 모델 구분
+		char model_loc[32] = {0};
+		strncpy(model_loc, &version[pmatch[1].rm_so],
+				pmatch[1].rm_eo - pmatch[1].rm_so);
+
+		if (strncmp(model_loc, "ZE6350", 6) == 0)
+		{
+			*zec_model = ZE6350;
+		}
+		else if (strncmp(model_loc, "ZE7240", 6) == 0)
+		{
+			*zec_model = ZE7240;
+		}
+
+		// PCB 버전
+		char pcb_ver_loc[4] = {0};
+		strncpy(pcb_ver_loc, &version[pmatch[2].rm_so],
+				pmatch[2].rm_eo - pmatch[2].rm_so);
+
+		*pcb_ver = atoi(pcb_ver_loc);
+
+		// 드라이버 버전
+		char drv_ver_loc[4] = {0};
+		strncpy(drv_ver_loc, &version[pmatch[3].rm_so],
+				pmatch[3].rm_eo - pmatch[3].rm_so);
+		*drv_ver = atoi(drv_ver_loc);
+
+		regfree(&regex);
+		return CAT_DRV_SUCCESS;
+	}
 }
 
 //int driver_get_option(unsigned int *option, int option_no)
@@ -78,6 +121,25 @@ int driver_get_version(char *buffer, int buffer_size)
 int driver_get_file_descriptor(void)
 {
 	return driver_fd;
+}
+
+int driver_get_pcb_version(void)
+{
+	static int driver_pcb_version = -1;
+
+	if (driver_pcb_version < 0)
+	{
+		ZecModel model;
+		int pcb_ver, drv_ver;
+
+		if (driver_get_version(&model, &pcb_ver, &drv_ver)
+				== CAT_DRV_SUCCESS)
+		{
+			driver_pcb_version = pcb_ver;
+		}
+	}
+
+	return driver_pcb_version;
 }
 
 int driver_printf(const char *format, ...)
