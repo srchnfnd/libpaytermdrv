@@ -3,7 +3,6 @@
 
 #include "payterm/drv/driver.h"
 #include "driver_ioctl.h"
-#include <time.h>
 
 extern int misc_adc_read(int ch);
 
@@ -41,136 +40,9 @@ int battery_is_adapter_connected(void)
 	if(fd < 0) return CAT_DRV_FAILURE;
 
 	ret = ioctl(fd, CTRL_GET_ADAPTER_STAT, &value);
-	if(ret != 0 || value != 0) return 0;
+	if(ret != 0 || value != 1) return 0;
 
-	return 2;	// Connected.
-}
-
-int charging_ic_st = 0;
-int is_charger = 0;
-typedef struct timespec tick_time;
-tick_time tick_start;
-int qc_chg		= 1;
-
-static void
-start_ticks(tick_time *start)
-{
-	/* Set first ticks value */
-	clock_gettime(CLOCK_MONOTONIC, start);
-}
-
-static unsigned int
-get_ticks(tick_time *start)
-{
-	unsigned int	ticks;
-	struct timespec now;
-	clock_gettime(CLOCK_MONOTONIC, &now);
-	ticks=(now.tv_sec-start->tv_sec)*1000+(now.tv_nsec-start->tv_nsec)/1000000;
-	return(ticks);
-}
-
-int adapter_or_usb_connected(void)
-{
-	int ret, value, vbus=0;
-	int fd = driver_get_file_descriptor();
-	int pcb_ver = driver_get_pcb_version();
-
-	if(fd < 0) return CAT_DRV_FAILURE;
-	if(pcb_ver < 0) return CAT_DRV_FAILURE;
-
-	//USB충전 기능 추가 하면서 001버전으로 올라감. 000버전은 어댑터만 체크.
-	if(pcb_ver > 0)
-	{
-		ret = ioctl(fd, CTRL_GET_ADAPTER_STAT, &value);
-		if(ret == 0 && value == 0) return 2;
-
-		ret = ioctl(fd, CTRL_GET_CHARGING_IC, &value);
-		if(ret != 0 || value != 1)
-		{
-			if(qc_chg == 1)
-			{
-				charging_ic_st = 0;
-				return 0;
-			}
-		}
-
-		if (charging_ic_st == 0)
-		{
-			qc_chg = 0;
-			ret = ioctl(fd, CTRL_QC_CHG, &qc_chg);
-			if(ret != 0) return 0;
-
-			charging_ic_st = 1;
-			start_ticks(&tick_start);
-			return 1;
-		}
-		else if(charging_ic_st == 1)
-		{
-			if(get_ticks(&tick_start) < 500 )
-			{
-				driver_printf("Time too short! - check fail\n");
-				return 1;
-			}
-
-			ret = ioctl(fd, CTRL_GET_VBUS, &vbus);
-			if(ret != 0)
-			{
-				driver_printf("Read err(VBUS)!\n");
-				return 1;
-			}
-
-			qc_chg = 1;
-			ret = ioctl(fd, CTRL_QC_CHG, &qc_chg);
-			if(ret != 0) return 1;
-
-			if(vbus == 0)
-			{
-				is_charger = 0;
-				charging_ic_st = 2;
-				return 0;
-			}
-			else
-			{
-				is_charger = 1;
-				charging_ic_st = 2;
-				return 2;
-			}
-		}
-		else//(charging_ic_st == 2)
-		{
-			if(is_charger)
-				return 2;
-			else
-				return 0;
-		}
-	}
-	else
-	{
-		return battery_is_adapter_connected();
-	}
-}
-
-int usb_qc_change(int qc_chg)
-{
-	int ret;
-	int fd = driver_get_file_descriptor();
-	int pcb_ver = driver_get_pcb_version();
-
-	if(fd < 0) return CAT_DRV_FAILURE;
-	if(pcb_ver < 0) return CAT_DRV_FAILURE;
-
-	//USB충전 기능 추가 하면서 001버전으로 올라감. 000버전은 어댑터만 체크.
-	if(pcb_ver > 0)
-	{
-		ret = ioctl(fd, CTRL_QC_CHG, &qc_chg);
-		if(ret != 0) return 0;
-
-		return 1;	// Connected.
-	}
-	else
-	{
-		return 1;
-	}
+	return 1;	// Connected.
 }
 
 static int batt_adc_ = 0;

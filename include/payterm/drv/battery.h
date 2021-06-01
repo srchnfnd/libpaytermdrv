@@ -29,19 +29,6 @@ int battery_is_charging(void);
 int battery_is_adapter_connected(void);
 
 /**
- * @brief   현재 AC 아답타 또는 USB가 연결 되어 있는지 감지한다.
- * @return  0 연결 안됨, 1 감지중, 2 충전중, -1 해당업음
- * @warning 감지중(1)이 리턴된 경우 클라이언트 코드에서는 이 함수를 한번 더 호출해서 최종 상태를 파악해야한다.
- * 			이때 호출 간격은 0.5초보다 커야한다.
- */
-int adapter_or_usb_connected(void);
-
-/**
- * @brief   USB QC CHANGE.
- */
-int usb_qc_change(int qc_chg);
-
-/**
  * @brief   배터리의 잔량을 백분율로 가져온다.
  * @return  -1 이면 해당 없음, 0-100 배터리 레벨.
  */
