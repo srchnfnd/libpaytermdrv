@@ -132,6 +132,8 @@ int misc_watchdog_get_enabled(void);
  */
 int misc_set_usb_switch(int module);
 
+int misc_adc_read(int ch);
+
 #ifdef __cplusplus
 }
 #endif

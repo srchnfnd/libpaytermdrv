@@ -20,8 +20,6 @@ typedef struct _PrinterData {
 static int driver_prt_event_fd = -1;
 static PrinterOptions opt_save;
 
-extern int misc_adc_read(int ch);
-
 int printer_get_event_fd(void)
 {
 	char *printer_env;
