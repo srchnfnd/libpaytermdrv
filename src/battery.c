@@ -6,19 +6,6 @@
 
 extern int misc_adc_read(int ch);
 
-int battery_is_attached(void)
-{
-	/*
-		int ret, value;
-
-		value = misc_adc_read(3);
-		ret = (value > 3000) ? 0 : 1;
-		return ret;
-	*/
-	return 1;
-
-}
-
 int battery_is_charging(void)
 {
 	int ret, value;
