@@ -62,6 +62,27 @@ int msr_get_event_fd(void);
 int msr_enable(int which);
 
 /**
+ * @brief   MSR 장치의 읽기 준비상태를 해제한다.
+ * @param	which OR'd value of MSR_TRACK_1, MSR_TRACK_2, MSR_TRACK_3
+ * @return  0: 성공, -1: 실패
+ */
+int msr_disable(int which);
+
+/**
+ * @brief	MSR 장치의 읽기 준비상태에 있는 TRACK 번호를 가져온다.
+ * @return	TRACK1 활성화 여부 : ret & MSR_TRACK_1
+ * 			TRACK2 활성화 여부 : ret & MSR_TRACK_2
+ * 			TRACK3 활성화 여부 : ret & MSR_TRACK_3
+ */
+int msr_get_enable(void);
+
+/**
+ * @brief	MSR 장치로부터 읽어드릴 데이터가 있는지 확인한다.
+ * @return	읽어드린 데이터가 있는 경우 MSR_READING_EVENT, 이외 MSR_READING_NONE
+ */
+int msr_is_data(void);
+
+/**
  * @brief	MSR 장치로부터 카드정보를 읽어온다.
  * @details msr_get_event_fd()로 얻어진 파일디스크립터에 입력이벤트 발생즉시 이 함수를
  *          호출하여 카드정보를 가져온다.
@@ -81,13 +102,6 @@ int msr_read_event(int event_fd, MsrCardData *data);
  *
  */
 int msr_read(MsrCardData *data);
-
-/**
- * @brief   MSR 장치의 읽기 준비상태를 해제한다.
- * @param	which OR'd value of MSR_TRACK_1, MSR_TRACK_2, MSR_TRACK_3
- * @return  0: 성공, -1: 실패
- */
-int msr_disable(int which);
 
 #ifdef __cplusplus
 }

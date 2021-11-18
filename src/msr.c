@@ -85,6 +85,48 @@ int msr_enable(int which)
 	return ret;
 }
 
+int msr_disable(int which)
+{
+	int ret = 0;
+	int fd = driver_get_file_descriptor();
+
+	if(fd < 0) return CAT_DRV_FAILURE;
+
+	if(which & MSR_TRACK_1) driver_msr_which &= ~MSR_TRACK_1;
+	if(which & MSR_TRACK_2) driver_msr_which &= ~MSR_TRACK_2;
+	if(which & MSR_TRACK_3) driver_msr_which &= ~MSR_TRACK_3;
+
+	if(driver_msr_which == 0)
+	{
+		ret = ioctl(fd, CTRL_MSR_DISABLE, NULL);
+	}
+
+	return ret;
+}
+
+int msr_get_enable(void)
+{
+	return driver_msr_which;
+}
+
+int msr_is_data(void)
+{
+	int flag = 0;
+	int fd = driver_get_file_descriptor();
+
+	if(fd < 0) return MSR_READING_SYSERR;
+
+	ioctl(fd, CTRL_MSR_POLL, &flag);
+	if(!(flag & MSR_POLL_TRACK_OK_MASK) && !(flag & MSR_POLL_TRACK_ERR_MASK))
+	{
+		return MSR_READING_NONE;
+	}
+	else
+	{
+		return MSR_READING_EVENT;
+	}
+}
+
 int msr_read_event(int event_fd, MsrCardData *data)
 {
 	int ret;
@@ -183,23 +225,3 @@ int msr_read(MsrCardData *data)
 
 	return flag;
 }
-
-int msr_disable(int which)
-{
-	int ret = 0;
-	int fd = driver_get_file_descriptor();
-
-	if(fd < 0) return CAT_DRV_FAILURE;
-
-	if(which & MSR_TRACK_1) driver_msr_which &= ~MSR_TRACK_1;
-	if(which & MSR_TRACK_2) driver_msr_which &= ~MSR_TRACK_2;
-	if(which & MSR_TRACK_3) driver_msr_which &= ~MSR_TRACK_3;
-
-	if(driver_msr_which == 0)
-	{
-		ret = ioctl(fd, CTRL_MSR_DISABLE, NULL);
-	}
-
-	return ret;
-}
-
