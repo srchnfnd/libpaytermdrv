@@ -104,12 +104,12 @@ int msr_disable(int which)
 	return ret;
 }
 
-int msr_get_enable(void)
+int msr_get_enabled_status(void)
 {
 	return driver_msr_which;
 }
 
-int msr_is_data(void)
+int msr_has_data(void)
 {
 	int flag = 0;
 	int fd = driver_get_file_descriptor();

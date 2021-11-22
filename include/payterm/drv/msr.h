@@ -74,13 +74,13 @@ int msr_disable(int which);
  * 			TRACK2 활성화 여부 : ret & MSR_TRACK_2
  * 			TRACK3 활성화 여부 : ret & MSR_TRACK_3
  */
-int msr_get_enable(void);
+int msr_get_enabled_status(void);
 
 /**
  * @brief	MSR 장치로부터 읽어드릴 데이터가 있는지 확인한다.
  * @return	읽어드린 데이터가 있는 경우 MSR_READING_EVENT, 이외 MSR_READING_NONE
  */
-int msr_is_data(void);
+int msr_has_data(void);
 
 /**
  * @brief	MSR 장치로부터 카드정보를 읽어온다.
