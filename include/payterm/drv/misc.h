@@ -134,6 +134,21 @@ int misc_set_usb_switch(int module);
 
 int misc_adc_read(int ch);
 
+/**
+ * @brief   Key Driver 버전 획득.
+ * @param   version KeyDriver 버전
+ * @param   buff_size buffer사이즈
+ * @return  성공시 0, 실패시 -1, 미지원 -2
+ */
+int misc_get_keydrv_version(char *version, int buff_size);
+
+/**
+ * @brief   Printer Driver 버전 획득.
+ * @param   version PrtDriver 버전
+ * @param   buff_size buffer사이즈
+ * @return  성공시 0, 실패시 -1, 미지원 -2
+ */
+int misc_get_prtdrv_version(char *version, int buff_size);
 #ifdef __cplusplus
 }
 #endif

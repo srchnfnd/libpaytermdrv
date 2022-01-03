@@ -387,3 +387,43 @@ int misc_set_usb_switch(int module)
 
 	return CAT_DRV_SUCCESS;
 }
+
+int misc_get_keydrv_version(char *version, int buff_size)
+{
+	int ret;
+	int fd = driver_get_file_descriptor();
+	char version_temp[32] = {0};
+
+	if(fd < 0) return CAT_DRV_FAILURE;
+
+	ret = ioctl(fd, CTRL_KEY_GET_VERSION, version_temp);
+	if(ret != 0) return CAT_DRV_FAILURE;
+
+	int len = MIN((unsigned)(buff_size-1), strlen(version_temp));
+
+	memcpy(version, version_temp, len);
+	version[len] = '\0';
+
+	if(strlen(version)) return 0;
+	else return CAT_DRV_NOTSUPPORT;
+}
+
+int misc_get_prtdrv_version(char *version, int buff_size)
+{
+	int ret;
+	int fd = driver_get_file_descriptor();
+	char version_temp[32] = {0};
+
+	if(fd < 0) return CAT_DRV_FAILURE;
+
+	ret = ioctl(fd, CTRL_PRT_GET_VERSION, version_temp);
+	if(ret != 0) return CAT_DRV_FAILURE;
+
+	int len = MIN((unsigned)buff_size-1, strlen(version_temp));
+
+	memcpy(version, version_temp, len);
+	version[len] = '\0';
+
+	if(strlen(version)) return 0;
+	else return CAT_DRV_NOTSUPPORT;
+}
