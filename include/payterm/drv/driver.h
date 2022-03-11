@@ -216,6 +216,8 @@ typedef enum
  */
 int driver_get_version(ZecModel *zec_model, int *pcb_ver, int *drv_ver);
 
+int driver_get_pcb_version(void);
+
 #ifndef MIN
 #define MIN(a, b) (((a)<(b)) ? (a) : (b))
 #endif

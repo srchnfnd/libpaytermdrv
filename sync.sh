@@ -10,7 +10,7 @@ export RSYNC_PASSWORD=zoa123
 set -x
 rsync -arv include/ ~/sysroot/usr/include/
 rsync -arv include/ /opt/zec/sysrooti686/usr/include/
-for d in ../paytermsample/lib ../smartro6350/lib ../paytermsample/lib/ze6350 ../kovan6350/lib ../koces6350/lib ../kcp6350/lib ../daou6350/lib ../fdk6350/lib ../jtm6350/lib
+for d in ../paytermsample/lib ../smartro6350/lib ../paytermsample/lib/ze6350 ../kovan6350/lib ../koces6350/lib ../kcp6350/lib ../daou6350/lib ../fdk6350/lib ../jtm6350/lib ../kovan6350a4one/lib
 
 do
 if [ -d $d ]; then

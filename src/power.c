@@ -90,3 +90,22 @@ int power_onoff_device(int dev_id, int onoff)
 
 	return CAT_DRV_SUCCESS;
 }
+
+int power_reset_device(int dev_id)
+{
+	if (dev_id == DEV_ID_ICC)
+	{
+		if (driver_get_pcb_version() > 3)
+		{
+			int fd = driver_get_file_descriptor();
+
+			if (fd < 0)
+				return CAT_DRV_FAILURE;
+
+			ioctl(fd, CTRL_ICC_RESET);
+
+			return CAT_DRV_SUCCESS;
+		}
+	}
+	return CAT_DRV_NOTSUPPORT;
+}

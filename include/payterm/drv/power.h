@@ -46,6 +46,14 @@ void power_suspend(void);
  * @return  성공시 0, 실패시 -1, 미지원 -2
  */
 int power_onoff_device(int dev_id, int onoff);
+
+/**
+ * @brief	리셋기능을 지원하는 주변장치에 대하여 리셋을 수행
+ * @detail	현재로서는 PCB Version 4에서부터 도입된 AK9564에 대한 리셋만 지원
+ * @return  성공시 0, 실패시 -1, 미지원 -2
+ */
+int power_reset_device(int dev_id);
+
 #ifdef __cplusplus
 }
 #endif

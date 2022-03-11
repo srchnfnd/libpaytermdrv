@@ -125,6 +125,8 @@
 #define CTRL_GET_VERSION		CTRL_MISC_VALUE + 0x02
 #define CTRL_GET_OPTIONS		CTRL_MISC_VALUE + 0x03
 
+#define CTRL_ICC_RESET 			CTRL_GPIO_VALUE + 0x26
+
 #ifdef DRV_SYSTEM_MONITOR
 #define CTRL_MON_GET_VERSION	CTRL_MON_VALUE + 0x00
 #define CTRL_MON_SET_SLEEP_TIME	CTRL_MON_VALUE + 0x01
@@ -135,7 +137,6 @@
 
 /*---------------------------------------------------------------------------*/
 extern int driver_get_file_descriptor(void);
-extern int driver_get_pcb_version(void);
 extern int driver_printf(const char *format, ...);
 extern void driver_dump(const char *title, void *buff, int len);
 extern int driver_system_call(const char *format, ...);
