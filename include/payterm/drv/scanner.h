@@ -20,6 +20,11 @@ int scanner_trig_on();
  * @return  성공시 0, 실패시 -1, 미지원 -2
  */
 int scanner_trig_off();
+
+int scanner_power_on();
+
+int scanner_power_off();
+
 #ifdef __cplusplus
 }
 #endif
