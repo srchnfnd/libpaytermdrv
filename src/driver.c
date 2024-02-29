@@ -6,16 +6,27 @@
 #include <stdarg.h>
 #include <sys/ioctl.h>
 #include <regex.h>
+#include <unistd.h>
 
 #include "payterm/drv/driver.h"
+#ifdef BOARD_CLT2300
+#include "driver_ioctl_clt2300.h"
+#else
 #include "driver_ioctl.h"
-#ifdef USE_SPAWN
-// libpayterm쪽의 spawn.h에서 가져옴
-int spawn_init(void);
-void spawn_sync(char *cmdline, int shell, char **std_output, int *output_len);
 #endif
 
+#ifdef USE_SPAWN
+int spawn_init(void);
+#endif
+
+#ifdef BOARD_CLT2300
+
+static int  driver_fd[DRIVER_FD_NUM] = {-1};
+#else
 static int driver_fd = -1;
+#endif
+
+static int find_input_dev_no_by_name(const char *name);
 
 int driver_init(void)
 {
@@ -23,6 +34,152 @@ int driver_init(void)
 	spawn_init();
 #endif
 
+#ifdef BOARD_CLT2300
+	if(driver_fd[DRIVER_FD_GPIO] == -1)
+	{
+		int i=0;
+		for(i = 0; i < DRIVER_FD_NUM; i++)
+		{
+			driver_fd[i] = -1;
+		}
+
+		int fd = open(GPIO_DEV_PATH, DRV_FILE_OPTION);
+		if(fd < 0)
+		{
+			driver_printf("Failed to open %s\n", GPIO_DEV_PATH);
+			return CAT_DRV_FAILURE;
+		}
+
+		ioctl(fd,CTRL_GPIO_CAT_ON,NULL);
+
+		driver_fd[DRIVER_FD_GPIO] = fd;
+
+	}
+
+	if(driver_fd[DRIVER_FD_ADC] == -1)
+	{
+		int fd = open(CHKBAT_DEV_PATH, O_RDWR);
+		if(fd < 0)
+		{
+			driver_printf("Failed to open %s\n", CHKBAT_DEV_PATH);
+			return CAT_DRV_FAILURE;
+		}
+		driver_fd[DRIVER_FD_ADC] = fd;
+	}
+
+	if(driver_fd[DRIVER_FD_PRT] == -1)
+	{
+		int fd = open(PRT_DEV_PATH, DRV_FILE_OPTION);
+		if(fd < 0)
+		{
+			driver_printf("Failed to open %s\n", PRT_DEV_PATH);
+			return CAT_DRV_FAILURE;
+		}
+		driver_fd[DRIVER_FD_PRT] = fd;
+
+		ioctl(fd, CTRL_PRT_INIT);
+		ioctl(fd, CTRL_PRT_PWR_ON, NULL);
+	}
+
+	if(driver_fd[DRIVER_FD_PRT_EVT] == -1)
+	{
+		int devno = find_input_dev_no_by_name ("event-PRT");
+		if (devno < 0)
+		{
+			driver_printf ("Unable to find \"event-PRT\" device file\n");
+			driver_fd[DRIVER_FD_PRT_EVT] = -1;
+		}
+		else
+		{
+
+			char devpath[64];
+			snprintf (devpath, sizeof(devpath), "/dev/input/event%d", devno);
+
+			int fd = open (devpath, DRV_FILE_OPTION);
+			if (fd < 0)
+			{
+				driver_printf ("Failed to open %s\n", devpath);
+				driver_fd[DRIVER_FD_PRT_EVT] = -1;
+			}
+			else
+			{
+				driver_fd[DRIVER_FD_PRT_EVT] = fd;
+			}
+		}
+	}
+
+	if(driver_fd[DRIVER_FD_LCD] == -1)
+	{
+		int fd = open(LCD_DEV_PATH, O_RDWR);
+		if(fd < 0)
+		{
+			driver_printf("Failed to open %s\n", LCD_DEV_PATH);
+			return CAT_DRV_FAILURE;
+		}
+		driver_fd[DRIVER_FD_LCD] = fd;
+	}
+
+
+	if(driver_fd[DRIVER_FD_MSR] == -1)
+	{
+		int fd = open(MSR_DEV_PATH, O_RDWR);
+		if(fd < 0)
+		{
+			driver_printf("Failed to open %s\n", MSR_DEV_PATH);
+			return CAT_DRV_FAILURE;
+		}
+		driver_fd[DRIVER_FD_MSR] = fd;
+		ioctl(fd, CTRL_MSR_DEBUG_OFF, NULL);
+		ioctl(fd, CTRL_MSR_INIT, NULL);
+	}
+
+	if(driver_fd[DRIVER_FD_MSR_EVT] == -1)
+	{
+		int devno = find_input_dev_no_by_name ("event-MSR");
+		if (devno < 0)
+		{
+			driver_printf ("Unable to find \"event-MSR\" device file\n");
+			driver_fd[DRIVER_FD_MSR_EVT] = -1;
+			return CAT_DRV_FAILURE;
+		}
+		else
+		{
+
+			char devpath[64];
+			snprintf (devpath, sizeof(devpath), "/dev/input/event%d", devno);
+
+			int fd = open (devpath, DRV_FILE_OPTION);
+			if (fd < 0)
+			{
+				driver_printf ("Failed to open %s\n", devpath);
+				driver_fd[DRIVER_FD_MSR_EVT] = -1;
+				return CAT_DRV_FAILURE;
+			}
+			else
+			{
+				driver_fd[DRIVER_FD_MSR_EVT] = fd;
+			}
+		}
+	}
+
+	if (driver_fd[DRIVER_FD_NFC] == -1)
+	{
+
+		int fd = open(NFC_IF_DEV_PATH, O_RDWR);
+		if (fd < 0)
+		{
+			driver_printf("Failed to open %s\n", NFC_IF_DEV_PATH);
+			driver_fd[DRIVER_FD_NFC] = -1;
+			return CAT_DRV_FAILURE;
+		}
+		else
+		{
+			driver_fd[DRIVER_FD_NFC] = fd;
+		}
+	}
+
+
+#else
 	if(driver_fd < 0)
 	{
 		driver_fd = open(CAT_DRIVER_PATH, DRV_FILE_OPTION);
@@ -36,12 +193,28 @@ int driver_init(void)
 //		fcntl(driver_fd, F_SETFD, fcntl(driver_fd, F_GETFD) | FD_CLOEXEC);
 //		driver_printf("%s(%s:%d)\r\n", __func__, CAT_DRIVER_PATH, driver_fd);
 	}
-
+#endif
 	return CAT_DRV_SUCCESS;
 }
 
 int driver_get_version(ZecModel *zec_model, int *pcb_ver, int *drv_ver)
 {
+#ifdef BOARD_CLT2300
+	*zec_model = CLT2300;
+	*pcb_ver = 0;
+	*drv_ver = 0;
+/*
+  	char buf[128];
+	memset(buf, 0x00, sizeof(buf));
+	int ret = ioctl(driver_fd[DRIVER_FD_GPIO], GPIO_VERSION, &buf);
+	if(ret < 0){
+		buf[0] = 0; // memcpy(DRIVER_Version,"Version fail",sizeof("Version fail"));
+	}
+	printf("%s : ret %s\n",__func__,buf);
+	*/
+
+	return CAT_DRV_SUCCESS;
+#else
 	char version[128] = {0};
 	int ret = 0;
 	regex_t regex;
@@ -99,6 +272,7 @@ int driver_get_version(ZecModel *zec_model, int *pcb_ver, int *drv_ver)
 		regfree(&regex);
 		return CAT_DRV_SUCCESS;
 	}
+#endif
 }
 
 //int driver_get_option(unsigned int *option, int option_no)
@@ -118,10 +292,17 @@ int driver_get_version(ZecModel *zec_model, int *pcb_ver, int *drv_ver)
 //}
 
 /*---------------------------------------------------------------------------*/
+#ifdef BOARD_CLT2300
+int driver_get_file_descriptor(DriverFdEnum drv_type)
+{
+	return driver_fd[drv_type];
+}
+#else
 int driver_get_file_descriptor(void)
 {
 	return driver_fd;
 }
+#endif
 
 int driver_get_pcb_version(void)
 {
@@ -258,3 +439,42 @@ int driver_system_call(const char *format, ...)
 //#endif
 //}
 
+static int find_input_dev_no_by_name(const char *name)
+{
+	FILE *fp = fopen("/proc/bus/input/devices", "r");
+	int ret = -1;
+	if(fp)
+	{
+		char buf[8192];
+		int interested = 0;
+		int nmatch = 0;
+		while(fgets(buf, sizeof(buf), fp))
+		{
+			char needle[2][128];
+			if (!interested && sscanf (buf, "N: Name=\"%127[^\"]s", needle[0])
+				&& !strcmp (name, needle[0]))
+			{
+				interested = 1;
+			}
+			else if (interested)
+			{
+				if(buf[0] == '\n' || buf[0] == 'I')
+				{
+					interested = 0;
+					continue;
+				}
+
+				nmatch = sscanf (buf, "H: Handlers=%127s %127s", needle[0],	needle[1]);
+				if (nmatch > 0)
+				{
+					if (sscanf (needle[nmatch - 1], "event%d", &ret) > 0)
+					{
+						break;
+					}
+				}
+			}
+		}
+		fclose(fp);
+	}
+	return ret;
+}

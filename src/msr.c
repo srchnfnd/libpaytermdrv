@@ -4,9 +4,34 @@
 #include <unistd.h>
 #include <sys/ioctl.h>
 #include <linux/input.h>
+#include <stdio.h>
 
 #include "payterm/drv/driver.h"
+#ifdef BOARD_CLT2300
+#include "driver_ioctl_clt2300.h"
+
+#define TN_MAX_TRACK1   	79
+#define TN_MAX_TRACK2   	40
+#define TN_MAX_TRACK3   	107
+#define TN_MAX_MARGIN		50
+typedef struct
+{
+	int Track1Status;
+	int Track2Status;
+	int Track3Status;
+
+	int Track1Len;
+	int Track2Len;
+	int Track3Len;
+
+	unsigned char Track1[TN_MAX_TRACK1 + TN_MAX_MARGIN];
+	unsigned char Track2[TN_MAX_TRACK2 + TN_MAX_MARGIN];
+	unsigned char Track3[TN_MAX_TRACK3 + TN_MAX_MARGIN];
+}tCardInfo, *tpCardInfo;
+#define API_MSR_READING_OK		1
+#else
 #include "driver_ioctl.h"
+#endif
 
 // Driver에서 Margin이 define되어 driver source 맞춤.
 #define MSR_POLL_TRACK1_OK		0x1
@@ -38,6 +63,10 @@ static int driver_msr_which = MSR_TRACK_2 | MSR_TRACK_3;
 
 int msr_get_event_fd(void)
 {
+#ifdef BOARD_CLT2300
+	driver_msr_event_fd = driver_get_file_descriptor(DRIVER_FD_MSR_EVT);
+	return driver_msr_event_fd;
+#else
 	char *msr_env;
 
 	if(driver_msr_event_fd < 0)
@@ -60,10 +89,18 @@ int msr_get_event_fd(void)
 	}
 
 	return driver_msr_event_fd;
+#endif
 }
 
 int msr_enable(int which)
 {
+#ifdef BOARD_CLT2300
+	(void)which;
+	int fd = driver_get_file_descriptor(DRIVER_FD_MSR);
+	ioctl(fd, CTRL_MSR_INIT, NULL);
+	ioctl(fd, CTRL_MSR_ENABLE, NULL);
+	return CAT_DRV_SUCCESS;
+#else
 	int ret;
 	int fd = driver_get_file_descriptor();
 
@@ -83,10 +120,17 @@ int msr_enable(int which)
 	ret = ioctl(fd, CTRL_MSR_ENABLE, NULL);
 
 	return ret;
+#endif
 }
 
 int msr_disable(int which)
 {
+#ifdef BOARD_CLT2300
+	(void)which;
+	int fd = driver_get_file_descriptor(DRIVER_FD_MSR);
+	ioctl(fd, CTRL_MSR_DISABLE, NULL);
+	return CAT_DRV_SUCCESS;
+#else
 	int ret = 0;
 	int fd = driver_get_file_descriptor();
 
@@ -102,6 +146,7 @@ int msr_disable(int which)
 	}
 
 	return ret;
+#endif
 }
 
 int msr_get_enabled_status(void)
@@ -112,7 +157,11 @@ int msr_get_enabled_status(void)
 int msr_has_data(void)
 {
 	int flag = 0;
+#ifdef BOARD_CLT2300
+	int fd = driver_get_file_descriptor(DRIVER_FD_MSR);
+#else
 	int fd = driver_get_file_descriptor();
+#endif
 
 	if(fd < 0) return MSR_READING_SYSERR;
 
@@ -129,13 +178,16 @@ int msr_has_data(void)
 
 int msr_read_event(int event_fd, MsrCardData *data)
 {
+#ifdef BOARD_CLT2300
+	int fd = driver_get_file_descriptor(DRIVER_FD_MSR_EVT);
+#else
+	int fd = driver_get_file_descriptor();
+#endif
 	int ret;
 	struct input_event ev;
 	struct timeval tout;
 	fd_set read_fds;
 	int success = 0;
-
-	int fd = driver_get_file_descriptor();
 
 	if(fd < 0) return MSR_READING_SYSERR;
 
@@ -157,7 +209,11 @@ int msr_read_event(int event_fd, MsrCardData *data)
 				break;
 			else
 			{
+#ifdef BOARD_CLT2300
+				if (ev.value & API_MSR_READING_OK)
+#else
 				if (ev.type == EV_MSC)
+#endif
 				{
 					ret = msr_read(data);
 					success = 1;
@@ -174,6 +230,37 @@ int msr_read_event(int event_fd, MsrCardData *data)
 
 int msr_read(MsrCardData *data)
 {
+#ifdef BOARD_CLT2300
+	tCardInfo card;
+	int ret;
+	int fd = driver_get_file_descriptor(DRIVER_FD_MSR);
+	if(fd < 0) return MSR_READING_SYSERR;
+	ret = read(fd, (char *)&card, sizeof(tCardInfo));
+	if( ret < 0 ) return MSR_READING_NONE;
+
+	data->track1_status = card.Track1Status;
+	data->track2_status = card.Track2Status;
+	data->track3_status = card.Track3Status;
+
+	data->track1_len = MIN((unsigned)card.Track1Len, sizeof(data->track1_data) - 1);
+	if (data->track1_len != card.Track1Len)
+		driver_printf ("%s: insufficient track1 buffer size\n", __func__);
+	data->track2_len = MIN((unsigned)card.Track2Len, sizeof(data->track2_data) - 1);
+	if (data->track2_len != card.Track2Len)
+		driver_printf ("%s: insufficient track2 buffer size\n", __func__);
+	data->track3_len = MIN((unsigned)card.Track3Len, sizeof(data->track3_data) - 1);
+	if (data->track3_len != card.Track3Len)
+		driver_printf ("%s: insufficient track3 buffer size\n", __func__);
+
+	memcpy(data->track1_data, card.Track1, data->track1_len);
+	data->track1_data[data->track1_len] = '\0';
+	memcpy(data->track2_data, card.Track2, data->track2_len);
+	data->track2_data[data->track2_len] = '\0';
+	memcpy(data->track3_data, card.Track3, data->track3_len);
+	data->track3_data[data->track3_len] = '\0';
+
+	return MSR_READING_EVENT;
+#else
 	int ret, flag = 0;
 	tDriverCardInfo rdata;
 	int fd = driver_get_file_descriptor();
@@ -224,4 +311,5 @@ int msr_read(MsrCardData *data)
 	}
 
 	return flag;
+#endif
 }

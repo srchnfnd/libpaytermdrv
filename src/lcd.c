@@ -7,12 +7,23 @@
 #include <sys/ioctl.h>
 
 #include "payterm/drv/driver.h"
+#ifdef BOARD_CLT2300
+#include "driver_ioctl_clt2300.h"
+#else
 #include "driver_ioctl.h"
+#endif
 
 static int driver_lcd_brightness = 80;
 
 int lcd_set_brightness(int brightness)
 {
+#ifdef BOARD_CLT2300
+	brightness /= 10;
+	if(brightness < 0 || brightness > 10) brightness = 10;
+	if(brightness > 0) driver_lcd_brightness = brightness;
+	driver_system_call("echo %d > /sys/class/backlight/backlight/brightness", brightness);
+	return CAT_DRV_SUCCESS;
+#else
 	FILE *fp;
 	int val, percent = brightness;
 	int max = 200, min = 0, range;
@@ -48,13 +59,16 @@ int lcd_set_brightness(int brightness)
 	system(buf);
 #endif
 	return CAT_DRV_SUCCESS;
+#endif
 }
 
 int lcd_backlight_onoff(int onoff)
 {
 	int ret;
-
+#ifdef BOARD_CLT2300
+	ret = lcd_set_brightness((onoff == 0) ? 0 : driver_lcd_brightness * 10);
+#else
 	ret = lcd_set_brightness((onoff == 0) ? 0 : driver_lcd_brightness);
-
+#endif
 	return ret;
 }

@@ -1,3 +1,7 @@
+
+board ?= ze6350
+BOARD_DEF=BOARD_ZE6350
+ifeq ($(board),ze6350)
 CC=arm-zec-linux-gnueabi-gcc
 CXX=arm-zec-linux-gnueabi-g++
 CXXFLAGS=-std=c++11 -Wall -W
@@ -5,27 +9,37 @@ AR=arm-zec-linux-gnueabi-ar
 RANLIB=arm-zec-linux-gnueabi-ranlib
 OBJCOPY=arm-zec-linux-gnueabi-objcopy
 STRIP=arm-zec-linux-gnueabi-strip
-PKG_CONFIG ?= /home/yhkim/bin/arm-zec-linux-gnueabi-pkg-config
+PKG_CONFIG ?= /home/${USER}/bin/arm-zec-pkg-config
+BOARD_DEF=BOARD_ZE6350
+SYSROOT=/home/${USER}/sysroot
+endif
+
+ifeq ($(board),clt2300)
+CC=arm-clt2300-linux-gnueabihf-gcc
+CXX=arm-clt2300-linux-gnueabihf-g++
+CXXFLAGS=-std=c++11 -Wall -W
+AR=arm-clt2300-linux-gnueabihf-ar
+RANLIB=arm-clt2300-linux-gnueabihf-ranlib
+OBJCOPY=arm-clt2300-linux-gnueabihf-objcopy
+STRIP=arm-clt2300-linux-gnueabihf-strip
+PKG_CONFIG ?= /home/${USER}/bin/arm-clt2300-pkg-config
+BOARD_DEF=BOARD_CLT2300
+SYSROOT=/home/${USER}/sysroot_clt2300
+endif
 
 ifeq ($(debug),1)
 CFLAGS += -g -O0 -Wall -W -fPIC
 #CFLAGS += -fprofile-arcs -ftest-coverage -DDMALLOC -I/home/yhkim/sysroot/usr/include
 #LIBS += -ldmallocth -lgcov -lpthread -lanl
 #CFLAGS += -I/home/${USER}/sysroot/usr/include
-LDFLAGS += -L/home/yhkim/sysroot/usr/lib
+LDFLAGS += -L${SYSROOT}/usr/lib
 else
 CFLAGS += -g -Os -Wall -W -fPIC
 endif
 
-board ?= ze6350
-BOARD_DEF=BOARD_ZE6350
-ifeq ($(board),ze6350)
-	BOARD_DEF=BOARD_ZE6350
-endif
-
 CFLAGS += -D$(BOARD_DEF) -DUSE_SPAWN
 
-DESTDIR ?=/home/${USER}/sysroot
+DESTDIR ?= ${SYSROOT}
 
 prefix ?= /usr
 libdir ?= $(prefix)/lib
@@ -76,24 +90,24 @@ endif
 
 sdk: clean
 	tmp=`mktemp -d`; chmod 755 $$tmp; \
-	make install DESTDIR=$$tmp && \
+	make install =$$tmp && \
 	(target_d=$$PWD; cd $$tmp && tar zcf $$target_d/libpaytermdrv-$(board)-dev.tgz .); \
 	rm -rf $$tmp
 
 install: all install-headers install-pc
-	install -m644 $(LIBFILENAME) -D $(DESTDIR)/$(libdir)/$(LIBFILENAME)
+	install -m644 $(LIBFILENAME) -D $(DESTDIR)$(libdir)/$(LIBFILENAME)
 
 install-headers:
 	@cd include && \
 	for f in payterm/drv/*.h; do \
-		echo install -m644 $$f -D $(DESTDIR)/$(includedir)/$$f; \
-		install -m644 $$f -D $(DESTDIR)/$(includedir)/$$f; \
+		echo install -m644 $$f -D $(DESTDIR)$(includedir)/$$f; \
+		install -m644 $$f -D $(DESTDIR)$(includedir)/$$f; \
 	done
 
 install-pc: libpaytermdrv.pc
 	@f=$$(basename $<) ; \
-	echo install -m644 $< -D $(DESTDIR)/$(pkgconfigdir)/$$f; \
-	install -m644 $< -D $(DESTDIR)/$(pkgconfigdir)/$$f;
+	echo install -m644 $< -D $(DESTDIR)$(pkgconfigdir)/$$f; \
+	install -m644 $< -D $(DESTDIR)$(pkgconfigdir)/$$f;
 
 .PHONY:doc
 doc:

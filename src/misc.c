@@ -10,13 +10,31 @@
 #include <linux/watchdog.h>
 
 #include "payterm/drv/driver.h"
+#ifdef BOARD_CLT2300
+#include "driver_ioctl_clt2300.h"
+#else
 #include "driver_ioctl.h"
+#endif
 
 #define bcd_to_decimal(b)	(((b) & 0xf) + 10 * (((b) >> 4) & 0xf))
 #define decimal_to_bcd(b)	((((b) / 10) << 4) | ((b) % 10))
 
 int misc_ifd_check_contacted(void)
 {
+#ifdef BOARD_CLT2300
+	int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
+	int ret;
+	ret = ioctl(fd,CTRL_GPIO_GET_ICCCARD_DET,NULL);
+
+	if(ret) {
+		ret = 0;
+	} else {
+		usleep(1000);
+		ret = 1;
+	}
+
+	return ret;
+#else
 	int ret, value;
 	int fd = driver_get_file_descriptor();
 
@@ -27,10 +45,15 @@ int misc_ifd_check_contacted(void)
 
 	if(value == 0) return 1;	// Active Low
 	return 0;
+#endif
 }
 
 int misc_select_sam_slot(int slot)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	return CAT_DRV_FAILURE;
+#else
 	int ret;
 	int fd = driver_get_file_descriptor();
 
@@ -40,10 +63,15 @@ int misc_select_sam_slot(int slot)
 	if(ret != 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
+#endif
 }
 
 int misc_num_sam_slots(void)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	return CAT_DRV_FAILURE;
+#else
 	int ret, max_channel;
 	int fd = driver_get_file_descriptor();
 
@@ -53,6 +81,7 @@ int misc_num_sam_slots(void)
 	if(ret != 0) return CAT_DRV_FAILURE;
 
 	return max_channel;
+#endif
 }
 
 #define CASHDAW_MIN_WIDTH	10
@@ -60,6 +89,11 @@ int misc_num_sam_slots(void)
 
 void misc_cashdrawer_open(int width)
 {
+#ifdef BOARD_CLT2300
+	(void)width;
+	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
+	return;
+#else
 	int pulse_width = width;
 	int fd = driver_get_file_descriptor();
 
@@ -72,10 +106,24 @@ void misc_cashdrawer_open(int width)
 		pulse_width = CASHDAW_MAX_WIDTH;
 
 	ioctl(fd, CTRL_CASHDRAWER_OPEN, &pulse_width);
+#endif
 }
 
 int keypad_backlight_onoff(int sel, int onoff)
 {
+#ifdef BOARD_CLT2300
+	int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
+	if (sel == LED_KEY_ALL)
+	{
+		if (onoff)
+			ioctl (fd, CTRL_GPIO_KEY_BL_ON, NULL);
+		else
+			ioctl (fd, CTRL_GPIO_KEY_BL_OFF, NULL);
+		return CAT_DRV_SUCCESS;
+	}
+
+	return CAT_DRV_NOTSUPPORT;
+#else
 	int ret = -1, control = onoff;
 	int fd = driver_get_file_descriptor();
 
@@ -100,6 +148,7 @@ int keypad_backlight_onoff(int sel, int onoff)
 	if(ret != 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
+#endif
 }
 
 int misc_rtc_get(char *buff, int buffsize)
@@ -193,6 +242,10 @@ int misc_rtc_set(const char *buff)
 
 int misc_adc_read(int ch)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	return 0;
+#else
 	FILE *fp;
 	int value;
 	char buff[16];
@@ -225,16 +278,23 @@ int misc_adc_read(int ch)
 	//if(ch == 0) driver_printf("%s(%d) %d %03x\n", __func__, ch, value, value);
 
 	return value;
+#endif
 }
 
+#ifndef BOARD_CLT2300
 #define DEFAULT_ICCENV			"CAT_IFD_EVENT_DEV"
 
 #define DEFAULT_ICCDEV			"/dev/input/event4"
 #include <linux/input.h>
+#endif
 
 static int driver_ifd_event_fd = -1;
 int misc_ifd_get_contact_event_fd()
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	return driver_ifd_event_fd;
+#else
 	char *env;
 	if(driver_ifd_event_fd < 0)
 	{
@@ -255,10 +315,15 @@ int misc_ifd_get_contact_event_fd()
 	}
 
 	return driver_ifd_event_fd;
+#endif
 }
 
 int misc_ifd_read_contact_event(int event_fd, int *status)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	return CAT_DRV_FAILURE;
+#else
 	int ret;
 	struct input_event ev;
 	struct timeval tout;
@@ -303,12 +368,17 @@ int misc_ifd_read_contact_event(int event_fd, int *status)
 		return CAT_DRV_SUCCESS;
 
 	return CAT_DRV_FAILURE;
+#endif
 }
 
 static int wd_fd = -1;
 static int wd_enabled = 0;
 int misc_watchdog_open(void)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
+	return 0;
+#else
 	if (wd_fd == -1)
 	{
 		fprintf(stderr, "opening watchdog...\n");
@@ -330,10 +400,14 @@ int misc_watchdog_open(void)
 	}
 
 	return 1;
+#endif
 }
 
 void misc_watchdog_keepalive(void)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
+#else
 	if (wd_enabled)
 	{
 		if (wd_fd != -1)
@@ -343,6 +417,7 @@ void misc_watchdog_keepalive(void)
 			//fprintf(stderr, "watchdog keepalive\n");
 		}
 	}
+#endif
 }
 
 int misc_watchdog_get_enabled(void)
@@ -352,6 +427,10 @@ int misc_watchdog_get_enabled(void)
 
 void misc_watchdog_set_enabled(int enable)
 {
+#ifdef BOARD_CLT2300
+	(void)enable;
+	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
+#else
 	if (wd_fd != -1)
 	{
 		if (enable)
@@ -372,10 +451,16 @@ void misc_watchdog_set_enabled(int enable)
 
 		fprintf(stderr, "watchdog enabled=%d\n", enable);
 	}
+#endif
 }
 
 int misc_set_usb_switch(int module)
 {
+#ifdef BOARD_CLT2300
+	(void)module;
+	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
+	return CAT_DRV_FAILURE;
+#else
 	int ret = 0, control = module;
 	int fd = driver_get_file_descriptor();
 
@@ -386,10 +471,15 @@ int misc_set_usb_switch(int module)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
+#endif
 }
 
 int misc_get_keydrv_version(char *version, int buff_size)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	return CAT_DRV_FAILURE;
+#else
 	int ret;
 	int fd = driver_get_file_descriptor();
 	char version_temp[32] = {0};
@@ -406,10 +496,15 @@ int misc_get_keydrv_version(char *version, int buff_size)
 
 	if(strlen(version)) return 0;
 	else return CAT_DRV_NOTSUPPORT;
+#endif
 }
 
 int misc_get_prtdrv_version(char *version, int buff_size)
 {
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	return CAT_DRV_FAILURE;
+#else
 	int ret;
 	int fd = driver_get_file_descriptor();
 	char version_temp[32] = {0};
@@ -426,4 +521,5 @@ int misc_get_prtdrv_version(char *version, int buff_size)
 
 	if(strlen(version)) return 0;
 	else return CAT_DRV_NOTSUPPORT;
+#endif
 }

@@ -15,6 +15,7 @@ extern "C" {
 #define PRN_ERR_COVER_OPEN		4                       /**< 덮개 열림 */
 #define PRN_ERR_CUTTER			8                       /**< 용지 자르개 준비상태 아님 */
 #define PRN_ERR_OVERHEAT		16                      /**< 헤드 과열 */
+#define PRN_ERR_BUFFER_FULL		32
 
 #define PRN_SPEED_MIN			60
 #define PRN_SPEED_DEFAULT		80

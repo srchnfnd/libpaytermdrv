@@ -1,10 +1,20 @@
 #include <sys/ioctl.h>
+#include <stdio.h>
+#include <unistd.h>
 
 #include "payterm/drv/driver.h"
+#ifdef BOARD_CLT2300
+#include "driver_ioctl_clt2300.h"
+#else
 #include "driver_ioctl.h"
+#endif
 
 int power_off(void)
 {
+#ifdef BOARD_CLT2300
+	ioctl(driver_get_file_descriptor(DRIVER_FD_GPIO),CTRL_GPIO_CAT_OFF,NULL);
+	return CAT_DRV_SUCCESS;
+#else
 	int ret, control = 0;
 	int fd = driver_get_file_descriptor();
 
@@ -14,10 +24,16 @@ int power_off(void)
 	if(ret != 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
+#endif
 }
 
 int power_reset(void)
 {
+#ifdef BOARD_CLT2300
+	driver_system_call("reboot");
+	return CAT_DRV_FAILURE;
+#else
+
 	int ret;
 #ifdef DRV_SYSTEM_MONITOR
 	int reboot_time_sec = 1;
@@ -38,10 +54,16 @@ int power_reset(void)
 
 	return ret;
 #endif
+
+#endif
 }
 
 void power_suspend(void)
 {
+#ifdef BOARD_CLT2300
+	driver_system_call("echo mem > /sys/power/state");
+	return;
+#else
 	lcd_backlight_onoff(0);
 
 	// lte(cdma/gsm) sleep mode enable
@@ -55,10 +77,43 @@ void power_suspend(void)
 	power_onoff_device(DEV_ID_ICC, 1);
 
 	lcd_backlight_onoff(1);
+#endif
 }
 
 int power_onoff_device(int dev_id, int onoff)
 {
+#ifdef BOARD_CLT2300
+	switch(dev_id)
+	{
+	case DEV_ID_LTE:
+	{
+		int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
+		if( onoff == 1 ) {
+			ioctl(fd, CTRL_GPIO_LTE_ON, NULL);
+		} else {
+			ioctl(fd, CTRL_GPIO_LTE_OFF, NULL);
+		}
+
+		return CAT_DRV_FAILURE;
+	}
+		break;
+	case DEV_ID_ICC:
+	{
+		int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
+		if(onoff == 1) //XXX: 시원은 반대인 것들이 많음
+			ioctl(fd,CTRL_GPIO_ALCOR_RESET_OFF,NULL);
+		else
+			ioctl(fd,CTRL_GPIO_ALCOR_RESET_ON,NULL);
+
+		return CAT_DRV_SUCCESS;
+	}
+		break;
+	default:
+		fprintf(stderr, "%s: not yet implemented!\n", __func__);
+		break;
+	}
+	return CAT_DRV_FAILURE;
+#else
 	int ret = 0, control = onoff;
 	int fd = driver_get_file_descriptor();
 
@@ -89,10 +144,22 @@ int power_onoff_device(int dev_id, int onoff)
 	if(ret < 0) return CAT_DRV_FAILURE;
 
 	return CAT_DRV_SUCCESS;
+#endif
 }
 
 int power_reset_device(int dev_id)
 {
+#ifdef BOARD_CLT2300
+	if(dev_id == DEV_ID_ICC)
+	{
+		power_onoff_device(DEV_ID_ICC, 1);
+		power_onoff_device(DEV_ID_ICC, 0);
+		usleep(10*1000);
+		power_onoff_device(DEV_ID_ICC, 1);
+		return CAT_DRV_SUCCESS;
+	}
+	return CAT_DRV_NOTSUPPORT;
+#else
 	if (dev_id == DEV_ID_ICC)
 	{
 		if (driver_get_pcb_version() > 3)
@@ -108,4 +175,5 @@ int power_reset_device(int dev_id)
 		}
 	}
 	return CAT_DRV_NOTSUPPORT;
+#endif
 }

@@ -182,6 +182,8 @@
 #include "printer.h"
 #include "scanner.h"
 #include "serial.h"
+#include "nfc.h"
+
 #ifndef INIT_H_
 #define INIT_H_
 #ifdef __cplusplus
@@ -204,8 +206,10 @@ int driver_init(void);
 
 typedef enum
 {
+	INVALID_MODEL = -1,
 	ZE6350 = 0,
 	ZE7240 = 1,
+	CLT2300
 } ZecModel;
 /**
  * @brief	드라이버 버전 정보를 가져온다.
