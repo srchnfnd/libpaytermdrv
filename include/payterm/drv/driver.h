@@ -208,8 +208,8 @@ typedef enum
 {
 	INVALID_MODEL = -1,
 	ZE6350 = 0,
-	ZE7240 = 1,
-	CLT2300
+	// ZE7240 = 1, 안씀
+	CLT2300 = 2 // CLT2300 == ZE7280
 } ZecModel;
 /**
  * @brief	드라이버 버전 정보를 가져온다.
