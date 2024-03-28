@@ -4,8 +4,14 @@ if [ -z "$PAYTERM_API_SERVER" ]; then
 	PAYTERM_API_SERVER=192.168.0.102
 fi
 
+OBJDUMP=arm-linux-gnueabihf-objdump
+if ! which $OBJDUMP >/dev/null; then
+  echo "$0: command $OBJDUMP not found. Try installing it by issuing \"sudo apt install binutils-arm-linux-gnueabihf\"." 
+  exit 1
+fi
+
 HOST=ze6350
-if objdump -p libpaytermdrv.so| grep -qs GLIBC_2.7; then
+if $OBJDUMP -p libpaytermdrv.so| grep -qs hard-float; then
     HOST=clt2300
 fi
 
