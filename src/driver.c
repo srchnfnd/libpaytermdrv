@@ -20,13 +20,11 @@ int spawn_init(void);
 #endif
 
 #ifdef BOARD_CLT2300
-
 static int  driver_fd[DRIVER_FD_NUM] = {-1};
+static int find_input_dev_no_by_name(const char *name);
 #else
 static int driver_fd = -1;
 #endif
-
-static int find_input_dev_no_by_name(const char *name);
 
 int driver_init(void)
 {
@@ -251,9 +249,9 @@ int driver_get_version(ZecModel *zec_model, int *pcb_ver, int *drv_ver)
 		{
 			*zec_model = ZE6350;
 		}
-		else if (strncmp(model_loc, "ZE7240", 6) == 0)
+		else
 		{
-			*zec_model = ZE7240;
+			*zec_model = INVALID_MODEL;
 		}
 
 		// PCB 버전
@@ -392,6 +390,8 @@ void driver_dump(const char *title, void *buff, int len)
 	driver_printf("\n");
 }
 
+extern void spawn_sync(const char *cmdline, int shell, char **std_output, int *output_len);
+
 int driver_system_call(const char *format, ...)
 {
     va_list ap;
@@ -438,7 +438,7 @@ int driver_system_call(const char *format, ...)
 //	return CAT_DRV_NOTSUPPORT;
 //#endif
 //}
-
+#ifdef BOARD_CLT2300
 static int find_input_dev_no_by_name(const char *name)
 {
 	FILE *fp = fopen("/proc/bus/input/devices", "r");
@@ -478,3 +478,4 @@ static int find_input_dev_no_by_name(const char *name)
 	}
 	return ret;
 }
+#endif
