@@ -12,10 +12,10 @@
 #include "driver_ioctl.h"
 #endif
 
-int icc_fd = -1;
 int serial_icc_open(void)
 {
 #ifdef BOARD_CLT2300
+	int icc_fd = -1;
 	icc_fd = open(SERIAL_ICC, DRV_UART_FILE_OPTION);
 	if (icc_fd >= 0)
 	{
@@ -29,8 +29,8 @@ int serial_icc_open(void)
 	{
 		serial_config(fd, B38400, CS8, 0, 0);
 	}
+	return fd;
 #endif
-	return icc_fd;
 }
 
 int serial_modem_open(void)
