@@ -477,6 +477,8 @@ int misc_set_usb_switch(int module)
 int misc_get_keydrv_version(char *version, int buff_size)
 {
 #ifdef BOARD_CLT2300
+	if(buff_size > 0)
+		version[0] = '\0';
 	fprintf(stderr, "%s: not yet implemented!\n", __func__);
 	return CAT_DRV_FAILURE;
 #else
