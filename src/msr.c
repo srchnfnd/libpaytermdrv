@@ -259,7 +259,7 @@ int msr_read(MsrCardData *data)
 	memcpy(data->track3_data, card.Track3, data->track3_len);
 	data->track3_data[data->track3_len] = '\0';
 
-	return MSR_READING_EVENT;
+	return (data->track1_status || data->track2_status || data->track3_status) ? MSR_READING_EVENT: 0;
 #else
 	int ret, flag = 0;
 	tDriverCardInfo rdata;
