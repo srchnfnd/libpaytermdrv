@@ -56,6 +56,8 @@ int printer_get_event_fd(void)
 
 int printer_get_status(PrinterStatus *st)
 {
+	st->error = 0;
+	st->temperature = 0;
 #ifdef BOARD_CLT2300
 	int result = 0;
 	int rc = ioctl (driver_get_file_descriptor (DRIVER_FD_PRT),

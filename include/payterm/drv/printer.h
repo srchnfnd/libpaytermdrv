@@ -71,7 +71,7 @@ int printer_get_event_fd(void);
 /**
  * @brief   프린터 상태를 가져온다.
  * @details 이 함수는 호출스레드를 대기시키지 않으며 데이터가 없을 경우 -1을 리턴한다.
- *          에러 발생시 출력변수 st는 미정의된 값.
+ *          함수 시작시 인자로 주어진 PrinterStatus의 멤버는 모두 0으로 초기화하고 시작함.
  * @return  실패면 -1, 성공이면 0 보다 큰 값. 미지원 -2
  */
 int printer_get_status(PrinterStatus *st);
@@ -82,7 +82,8 @@ int printer_get_status(PrinterStatus *st);
  *          전달된다.
  *          어플리케이션에서는 프린터 이벤트 발생시 printer_get_status_event()를 호출하여
  *          상세한 상태변화 내용을 파악한다.
- * @return  실패면 -1, 성공이면 0 보다 큰 값. 에러 발생시 출력변수 st는 미정의된 값. 미지원 -2
+ * @warning 에러 발생시 출력변수 st의 멤버는 미정의된 값.
+ * @return  실패면 -1, 성공이면 0 보다 큰 값. 미지원 -2
  */
 int printer_get_status_event(int event_fd, PrinterStatus *st);
 

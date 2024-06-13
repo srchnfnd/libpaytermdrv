@@ -70,7 +70,7 @@ int misc_num_sam_slots(void)
 {
 #ifdef BOARD_CLT2300
 	fprintf(stderr, "%s: not yet implemented!\n", __func__);
-	return CAT_DRV_FAILURE;
+	return 0;
 #else
 	int ret, max_channel;
 	int fd = driver_get_file_descriptor();
