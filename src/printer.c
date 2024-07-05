@@ -250,11 +250,16 @@ int printer_set_options(PrinterOptions *opt)
 int printer_move_paper(int direction, int steps)
 {
 #ifdef BOARD_CLT2300
+	steps *= 300;
 	int fd = driver_get_file_descriptor(DRIVER_FD_PRT);
+
 	if(direction == 0)
 		ioctl(fd,  CTRL_PRT_FEED_BACKWARD_CNT, &steps);
 	else
 		ioctl(fd,  CTRL_PRT_FEED_FOWARD_CNT, &steps);
+
+	usleep(1000);
+
 	return CAT_DRV_SUCCESS;
 #else
 	int ret;
@@ -268,6 +273,8 @@ int printer_move_paper(int direction, int steps)
 
 	ret = ioctl(fd, CTRL_PRT_LINE_FEED, &control);
 	if(ret < 0) return CAT_DRV_FAILURE;
+
+	usleep(1000);
 
 	return CAT_DRV_SUCCESS;
 #endif
