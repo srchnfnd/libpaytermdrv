@@ -187,6 +187,13 @@ int printer_set_options(PrinterOptions *opt)
 	int fd = driver_get_file_descriptor(DRIVER_FD_PRT);
 	if(fd < 0) return CAT_DRV_FAILURE;
 
+	// *6350
+	//   speed: 30 ~ 100
+	//   density: 40 ~ 100
+	// *clt2300
+	//   speed: 50 ~ 120
+	//   density: 40 ~ 100
+
 	if(opt_save.speed != opt->speed)
 	{
 		opt_save.speed = opt->speed;
@@ -198,7 +205,7 @@ int printer_set_options(PrinterOptions *opt)
 		opt_save.density = opt->density;
 		ioctl(fd, CTRL_PRT_SET_DENSITY, &opt_save.density);
 	}
-
+	ioctl(fd, CTRL_PRT_INIT);
 	return CAT_DRV_FAILURE;
 #else
 	int ret = 0;

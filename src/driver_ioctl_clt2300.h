@@ -118,7 +118,7 @@ typedef enum _IOCTRL_TYPE_PRT
 	CTRL_PRT_SET_PAPER_DELAY,		// 2021.04.09 IDLE상태 용지체크 delay
 	CTRL_PRT_SET_PRINT_DELAY,		// 2021.04.09 인쇄중 용지체크 delay
 
-	PRT_VERSION=99,
+	CTRL_PRT_VERSION=99,
 } IOCTRL_TYPE_PRT;
 
 struct prt_bit_field {

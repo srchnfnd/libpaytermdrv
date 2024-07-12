@@ -23,7 +23,7 @@ rsync -arv include/ ~/sysroot/usr/include/
 rsync -arv include/ /opt/zec/sysrooti686/usr/include/
 for d in ../payhub6350/lib/${HOST} ../paytermsample/lib/${HOST} ../smartro6350/lib/${HOST} ../paytermsample/lib/${HOST} ../kovan6350/lib/${HOST} \
         ../koces6350/lib/${HOST} ../kcp6350/lib/${HOST} ../daou6350/lib/${HOST} ../fdk6350/lib/${HOST} ../jtm6350/lib/${HOST} \
-        ../kovan6350a4one/lib/${HOST} ../kis6350/lib/${HOST} ../payhub6350/lib/${HOST}
+        ../kovan6350a4one/lib/${HOST} ../kis6350/lib/${HOST} ../payhub6350/lib/${HOST} ../libpayterm-ncapi/samples/${HOST}/lib
 
 do
 if [ -d $d ]; then

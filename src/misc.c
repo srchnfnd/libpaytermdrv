@@ -504,7 +504,15 @@ int misc_get_keydrv_version(char *version, int buff_size)
 int misc_get_prtdrv_version(char *version, int buff_size)
 {
 #ifdef BOARD_CLT2300
-	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	if (buff_size > 0)
+	{
+		int fd = driver_get_file_descriptor (DRIVER_FD_PRT);
+		char tmp[128] =	{ 0 };
+		int ret = ioctl (fd, CTRL_PRT_VERSION, tmp);
+		strncpy (version, tmp, buff_size);
+		version[buff_size - 1] = '\0';
+		return 0;
+	}
 	return CAT_DRV_FAILURE;
 #else
 	int ret;
