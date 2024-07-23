@@ -90,7 +90,7 @@ endif
 
 sdk: clean
 	tmp=`mktemp -d`; chmod 755 $$tmp; \
-	make install =$$tmp && \
+	make install DESTDIR=$$tmp && \
 	(target_d=$$PWD; cd $$tmp && tar zcf $$target_d/libpaytermdrv-$(board)-dev.tgz .); \
 	rm -rf $$tmp
 

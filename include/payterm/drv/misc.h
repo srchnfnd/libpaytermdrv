@@ -149,6 +149,9 @@ int misc_get_keydrv_version(char *version, int buff_size);
  * @return  성공시 0, 실패시 -1, 미지원 -2
  */
 int misc_get_prtdrv_version(char *version, int buff_size);
+
+int misc_get_battery_version(char *version, int buff_size);
+
 #ifdef __cplusplus
 }
 #endif
