@@ -12,6 +12,7 @@
 #include "payterm/drv/driver.h"
 #ifdef BOARD_CLT2300
 #include "driver_ioctl_clt2300.h"
+#include <linux/input.h>
 #else
 #include "driver_ioctl.h"
 #endif
@@ -51,7 +52,8 @@ int misc_ifd_check_contacted(void)
 int misc_select_sam_slot(int slot)
 {
 #ifdef BOARD_CLT2300
-	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	(void)slot;
+	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
 	return CAT_DRV_FAILURE;
 #else
 	int ret;
@@ -292,7 +294,7 @@ static int driver_ifd_event_fd = -1;
 int misc_ifd_get_contact_event_fd()
 {
 #ifdef BOARD_CLT2300
-	fprintf(stderr, "%s: not yet implemented!\n", __func__);
+	driver_ifd_event_fd = driver_get_file_descriptor(DRIVER_FD_ICC_EVT);
 	return driver_ifd_event_fd;
 #else
 	char *env;
@@ -320,18 +322,16 @@ int misc_ifd_get_contact_event_fd()
 
 int misc_ifd_read_contact_event(int event_fd, int *status)
 {
-#ifdef BOARD_CLT2300
-	fprintf(stderr, "%s: not yet implemented!\n", __func__);
-	return CAT_DRV_FAILURE;
-#else
 	int ret;
 	struct input_event ev;
 	struct timeval tout;
 	fd_set read_fds;
 	int success = 0;
-
+#ifdef BOARD_CLT2300
+	int fd = driver_get_file_descriptor(DRIVER_FD_ICC_EVT);
+#else
 	int fd = driver_get_file_descriptor();
-
+#endif
 	if(fd < 0) return CAT_DRV_FAILURE;
 
 	while (1)
@@ -368,7 +368,6 @@ int misc_ifd_read_contact_event(int event_fd, int *status)
 		return CAT_DRV_SUCCESS;
 
 	return CAT_DRV_FAILURE;
-#endif
 }
 
 static int wd_fd = -1;
@@ -508,7 +507,7 @@ int misc_get_prtdrv_version(char *version, int buff_size)
 	{
 		int fd = driver_get_file_descriptor (DRIVER_FD_PRT);
 		char tmp[128] =	{ 0 };
-		int ret = ioctl (fd, CTRL_PRT_VERSION, tmp);
+		ioctl (fd, CTRL_PRT_VERSION, tmp);
 		strncpy (version, tmp, buff_size);
 		version[buff_size - 1] = '\0';
 		return 0;

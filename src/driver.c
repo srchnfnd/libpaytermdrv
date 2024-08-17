@@ -176,6 +176,34 @@ int driver_init(void)
 		}
 	}
 
+	if(driver_fd[DRIVER_FD_ICC_EVT] == -1)
+	{
+		int devno = find_input_dev_no_by_name ("event-ICC");
+		if (devno < 0)
+		{
+			driver_printf ("Unable to find \"event-MSR\" device file\n");
+			driver_fd[DRIVER_FD_ICC_EVT] = -1;
+			return CAT_DRV_FAILURE;
+		}
+		else
+		{
+
+			char devpath[64];
+			snprintf (devpath, sizeof(devpath), "/dev/input/event%d", devno);
+
+			int fd = open (devpath, DRV_FILE_OPTION);
+			if (fd < 0)
+			{
+				driver_printf ("Failed to open %s\n", devpath);
+				driver_fd[DRIVER_FD_ICC_EVT] = -1;
+				return CAT_DRV_FAILURE;
+			}
+			else
+			{
+				driver_fd[DRIVER_FD_ICC_EVT] = fd;
+			}
+		}
+	}
 
 #else
 	if(driver_fd < 0)
