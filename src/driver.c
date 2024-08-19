@@ -181,7 +181,7 @@ int driver_init(void)
 		int devno = find_input_dev_no_by_name ("event-ICC");
 		if (devno < 0)
 		{
-			driver_printf ("Unable to find \"event-MSR\" device file\n");
+			driver_printf ("Unable to find \"event-ICC\" device file\n");
 			driver_fd[DRIVER_FD_ICC_EVT] = -1;
 			return CAT_DRV_FAILURE;
 		}
