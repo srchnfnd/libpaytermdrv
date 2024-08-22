@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -153,9 +154,11 @@ int keypad_backlight_onoff(int sel, int onoff)
 #endif
 }
 
+extern size_t strlcpy(char *dest, const char *src, size_t dest_size);
+
 int misc_rtc_get(char *buff, int buffsize)
 {
-	int fd, len;
+	int fd;
 	struct tm tm;
 	char datetime[32];
 
@@ -171,21 +174,8 @@ int misc_rtc_get(char *buff, int buffsize)
 
 	ioctl(fd, RTC_RD_TIME, &tm);
 	close(fd);
-
-	memset(buff, 0, buffsize);
-
-	if(tm.tm_year > 99)
-		tm.tm_year -= 100;
-
-	if(tm.tm_wday < 0 || tm.tm_wday > 6) tm.tm_wday = 0;
-
-	sprintf(datetime, "%02d%02d%02d%02d%02d%02d%d",
-		tm.tm_year, tm.tm_mon + 1, tm.tm_mday,
-		tm.tm_hour, tm.tm_min, tm.tm_sec, tm.tm_wday);
-	len = strlen(datetime);
-	if(len > buffsize) len = buffsize;
-
-	memcpy(buff, datetime, len);
+	strftime(datetime, sizeof(datetime), "%y%m%d%H%M%S%u", &tm);
+	strlcpy(buff, datetime, buffsize);
 
 	return CAT_DRV_SUCCESS;
 }
@@ -195,7 +185,7 @@ int misc_rtc_set(const char *buff)
 	int fd, ret;
 	time_t c_time;
 	struct tm tm;
-	char *datetime = (char *)buff, rtc[8];
+	char *p;
 
 	fd = open("/dev/rtc", O_RDWR);
 	if(fd < 0)
@@ -207,27 +197,13 @@ int misc_rtc_set(const char *buff)
 		}
 	}
 
-	rtc[5] = (datetime[0] - 0x30) << 4;
-	rtc[5] = rtc[5] | (datetime[1] - 0x30);
-	rtc[4] = (datetime[2] - 0x30) << 4;
-	rtc[4] = rtc[4] | (datetime[3] - 0x30);
-	rtc[3] = (datetime[4] - 0x30) << 4;
-	rtc[3] = rtc[3] | (datetime[5] - 0x30);
-	rtc[2] = (datetime[6] - 0x30) << 4;
-	rtc[2] = rtc[2] | (datetime[7] - 0x30);
-	rtc[1] = (datetime[8] - 0x30) << 4;
-	rtc[1] = rtc[1] | (datetime[9] - 0x30);
-	rtc[0] = (datetime[10] - 0x30) << 4;
-	rtc[0] = rtc[0] | (datetime[11] - 0x30);
+	p = strptime(buff, "%y%m%d%H%M%S", &tm);
+	if(p == NULL)
+	{
+	  // parse error
+	  return CAT_DRV_FAILURE;
+	}
 
-	tm.tm_year = bcd_to_decimal(rtc[5]);
-	tm.tm_mon  = bcd_to_decimal(rtc[4]) - 1;
-	tm.tm_mday = bcd_to_decimal(rtc[3]);
-	tm.tm_hour = bcd_to_decimal(rtc[2]);
-	tm.tm_min  = bcd_to_decimal(rtc[1]);
-	tm.tm_sec  = bcd_to_decimal(rtc[0]);
-
-	tm.tm_year += 100;
 	ret = ioctl(fd, RTC_SET_TIME, &tm);
 	close(fd);
 
