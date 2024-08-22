@@ -201,6 +201,7 @@ int misc_rtc_set(const char *buff)
 	if(p == NULL)
 	{
 	  // parse error
+	  close(fd);
 	  return CAT_DRV_FAILURE;
 	}
 
