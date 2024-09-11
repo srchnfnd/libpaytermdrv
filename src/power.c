@@ -61,7 +61,12 @@ int power_reset(void)
 void power_suspend(void)
 {
 #ifdef BOARD_CLT2300
+//	int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
+//	if(fd > -1)
+//		ioctl(fd, CTRL_GPIO_LTE_SLEEP_ON, NULL);
 	driver_system_call("echo mem > /sys/power/state");
+//	if(fd > -1)
+//		ioctl(fd, CTRL_GPIO_LTE_SLEEP_ON, NULL);
 	return;
 #else
 	lcd_backlight_onoff(0);
@@ -89,9 +94,9 @@ int power_onoff_device(int dev_id, int onoff)
 	{
 		int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
 		if( onoff == 1 ) {
-			ioctl(fd, CTRL_GPIO_LTE_ON, NULL);
+			ioctl(fd, CTRL_GPIO_LTE_PWR_KEY_ON, NULL);
 		} else {
-			ioctl(fd, CTRL_GPIO_LTE_OFF, NULL);
+			ioctl(fd, CTRL_GPIO_LTE_PWR_KEY_OFF, NULL);
 		}
 
 		return CAT_DRV_FAILURE;
