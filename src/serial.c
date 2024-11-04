@@ -38,7 +38,7 @@ int serial_modem_open(void)
 	int fd = -1;
 
 #ifdef BOARD_CLT2300
-	fd = open(SERIAL_MODEM, DRV_UART_FILE_OPTION);
+	fd = open(SERIAL_MODEM_CLT2300, DRV_UART_FILE_OPTION);
 	if(fd >= 0)
 	{
 		serial_config(fd, B115200, CS8, 0, 0);

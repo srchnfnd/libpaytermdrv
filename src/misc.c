@@ -526,3 +526,14 @@ int misc_get_battery_version(char *version, int buff_size)
 	}
 	return CAT_DRV_FAILURE;
 }
+
+int misc_get_modem_boot_stat(void)
+{
+#ifdef BOARD_CLT2300
+  int ret;
+  ret = ioctl(driver_get_file_descriptor(DRIVER_FD_GPIO), CTRL_GPIO_GET_MODEM_BOOTSTAT, NULL);
+  return (ret == 0);
+#else
+  return -2;
+#endif
+}

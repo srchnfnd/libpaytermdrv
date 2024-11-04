@@ -152,6 +152,12 @@ int misc_get_prtdrv_version(char *version, int buff_size);
 
 int misc_get_battery_version(char *version, int buff_size);
 
+/**
+ * @brief   모뎀 부팅상태 확인
+ * @return  1: 부팅됨, 0: 안됨, -2: 미지원
+ */
+int misc_get_modem_boot_stat(void);
+
 #ifdef __cplusplus
 }
 #endif

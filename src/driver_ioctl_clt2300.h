@@ -22,7 +22,7 @@
 #define UART0_DEV_PATH   	"/dev/ttyS0" 		// IC
 
 #define SERIAL_ICC		"/dev/ttyS0"
-#define SERIAL_MODEM	"/dev/ttyUSBAmtel"
+#define SERIAL_MODEM_CLT2300	"/dev/ttyUSBAmtel"
 
 typedef enum _IOCTRL_TYPE_GPIO
 {
