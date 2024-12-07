@@ -166,6 +166,22 @@ int msr_has_data(void)
 	if(fd < 0) return MSR_READING_SYSERR;
 
 	ioctl(fd, CTRL_MSR_POLL, &flag);
+#ifdef BOARD_CLT2300
+	if(flag & MSR_POLL_TRACK_ERR_MASK)
+	{
+	  driver_printf ("%s: track error occurred reseting...\n", __func__);
+	  ioctl(fd, CTRL_MSR_INIT, NULL);
+	  return MSR_READING_NONE;
+	}
+	else if( flag & MSR_POLL_TRACK_OK_MASK )
+	{
+	  return MSR_READING_EVENT;
+	}
+	else
+	{
+	  return MSR_READING_NONE;
+	}
+#else
 	if(!(flag & MSR_POLL_TRACK_OK_MASK) && !(flag & MSR_POLL_TRACK_ERR_MASK))
 	{
 		return MSR_READING_NONE;
@@ -174,6 +190,7 @@ int msr_has_data(void)
 	{
 		return MSR_READING_EVENT;
 	}
+#endif
 }
 
 int msr_read_event(int event_fd, MsrCardData *data)

@@ -98,7 +98,14 @@ int battery_get_level(void)
 
 int battery_get_adc(void)
 {
+#ifdef BOARD_CLT2300
+  // 나이스API에서만 씀. 전압을 리턴.
+  int volt, adc, adapter;
+  apiCHKBAT_getStatus(&volt, &adc, &adapter);
+  return volt;
+#else
 	return batt_adc_;
+#endif
 }
 #ifdef BOARD_CLT2300
 static int apiCHKBAT_getStatus(int *volt, int *adc, int *adaptr)

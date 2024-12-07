@@ -154,30 +154,62 @@ int keypad_backlight_onoff(int sel, int onoff)
 #endif
 }
 
-extern size_t strlcpy(char *dest, const char *src, size_t dest_size);
-
+#include <pthread.h>
+#include <errno.h>
+static char rtc_dev[128] = {0};
 int misc_rtc_get(char *buff, int buffsize)
 {
 	int fd;
 	struct tm tm;
 	char datetime[32];
 
-	fd = open("/dev/rtc", O_RDWR);
-	if(fd < 0)
+	if(rtc_dev[0] == '\0')
 	{
-		fd = open("/dev/rtc0", O_RDWR);
-		if(fd < 0)
-		{
-			return CAT_DRV_FAILURE;
-		}
+	  strcpy(rtc_dev, "/dev/rtc");
+	  fd = open(rtc_dev, O_RDONLY);
+	  if(fd < 0)
+	  {
+      strcpy(rtc_dev, "/dev/rtc0");
+	    fd = open(rtc_dev, O_RDONLY);
+	  }
+	}
+	else {
+	  fd = open(rtc_dev, O_RDONLY);
 	}
 
-	ioctl(fd, RTC_RD_TIME, &tm);
-	close(fd);
-	strftime(datetime, sizeof(datetime), "%y%m%d%H%M%S%u", &tm);
-	strlcpy(buff, datetime, buffsize);
+	int cnt = 10;
+	while(fd < 0 && cnt--)
+	{
+	  if(errno == EBUSY || errno == EAGAIN)
+	  {
+      usleep(500*1000);
+      fd = open(rtc_dev, O_RDONLY);
+      if(fd < 0)
+        continue;
+      else
+        break;
+	  }
+	  else
+	  {
+      fprintf(stderr, "%s: %d, %s\n", __func__, errno, strerror(errno));
+      return CAT_DRV_FAILURE;
+	  }
+	}
 
-	return CAT_DRV_SUCCESS;
+	if(fd > -1)
+	{
+	  ioctl(fd, RTC_RD_TIME, &tm);
+	  close(fd);
+	  strftime(datetime, sizeof(datetime), "%y%m%d%H%M%S%u", &tm);
+	  int ln = MIN(buffsize, (int)strlen(datetime));
+	  strncpy(buff, datetime, ln);
+	  buff[ln] = '\0';
+	  return CAT_DRV_SUCCESS;
+	}
+	else {
+	  fprintf(stderr, "%s: %d, %s\n", __func__, errno, strerror(errno));
+	  return CAT_DRV_FAILURE;
+	}
 }
 
 int misc_rtc_set(const char *buff)
