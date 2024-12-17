@@ -94,9 +94,13 @@ int power_onoff_device(int dev_id, int onoff)
 	{
 		int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
 		if( onoff == 1 ) {
+		  ioctl(fd, CTRL_GPIO_LTE_POWER_ENABLE, NULL);
+		  sleep(1);
 			ioctl(fd, CTRL_GPIO_LTE_PWR_KEY_ON, NULL);
 		} else {
 			ioctl(fd, CTRL_GPIO_LTE_PWR_KEY_OFF, NULL);
+			sleep(2);
+			ioctl(fd, CTRL_GPIO_LTE_POWER_DISABLE, NULL);
 		}
 
 		return CAT_DRV_FAILURE;
