@@ -34,6 +34,10 @@ int power_reset(void);
  */
 void power_suspend(void);
 
+typedef void (*PowerSuspendCallback)(int enter_leave);
+void power_suspend_callback_set(PowerSuspendCallback cb);
+void power_suspend_callback_unset(PowerSuspendCallback cb);
+
 /**
  * @brief   특정 주변장치에 대한 전원 공급을 차단하거나 복구시킨다.
  * @details dev_id로 지정된 주변장치에 대하여 내부적으로 GPIO를 통해 전원을 켜거나 끈다.

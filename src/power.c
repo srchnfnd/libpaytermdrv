@@ -58,13 +58,31 @@ int power_reset(void)
 #endif
 }
 
+static PowerSuspendCallback suspend_callback = NULL;
+
+void power_suspend_callback_set(PowerSuspendCallback cb)
+{
+  suspend_callback = cb;
+}
+
+void power_suspend_callback_unset(PowerSuspendCallback cb)
+{
+  (void)cb;
+  // 일단은 한 개만 등록/해제 가능
+  suspend_callback = NULL;
+}
+
 void power_suspend(void)
 {
 #ifdef BOARD_CLT2300
 //	int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
 //	if(fd > -1)
 //		ioctl(fd, CTRL_GPIO_LTE_SLEEP_ON, NULL);
+  if(suspend_callback)
+    suspend_callback(1);
 	driver_system_call("echo mem > /sys/power/state");
+	if(suspend_callback)
+	  suspend_callback(0);
 //	if(fd > -1)
 //		ioctl(fd, CTRL_GPIO_LTE_SLEEP_ON, NULL);
 	return;
