@@ -80,7 +80,12 @@ void power_suspend(void)
 //		ioctl(fd, CTRL_GPIO_LTE_SLEEP_ON, NULL);
   if(suspend_callback)
     suspend_callback(1);
+  int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
+  ioctl(fd,CTRL_GPIO_LTE_SLEEP_ON,NULL);
+  sleep(1);
 	driver_system_call("echo mem > /sys/power/state");
+	sleep(1);
+  ioctl(fd,CTRL_GPIO_LTE_SLEEP_OFF,NULL);
 	if(suspend_callback)
 	  suspend_callback(0);
 //	if(fd > -1)
