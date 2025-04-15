@@ -49,7 +49,7 @@ includedir ?= $(prefix)/include
 LIBFILENAME=libpaytermdrv.so
 LIBSONAME=libpaytermdrv.so
 SOLIBNAME=libpaytermdrv.so
-LIBNAME=libpaytermdrv.a
+STATIC_LIBFILENAME=libpaytermdrv.a
 
 
 SRCDIRS = src include
@@ -62,7 +62,7 @@ SRCS     = $(foreach dir,$(SRCDIRS),$(wildcard $(dir)/*.c))
 OBJS  	 := $(SRCS:%.c=%.o)
 DEPDIR_STAMP = .depdir_stmp
 
-all: $(LIBFILENAME)
+all: $(STATIC_LIBFILENAME) $(LIBFILENAME)
 
 $(LIBFILENAME): $(DEPDIR_STAMP) $(OBJS)
 	$(CC) -shared -fPIC -Wl,-soname,$(LIBSONAME) -o $(LIBFILENAME) $(OBJS)
@@ -74,12 +74,12 @@ else
 	@$(STRIP) --strip-debug --strip-unneeded $(LIBFILENAME)
 endif
 
-$(LIBNAME): $(DEPDIR_STAMP) $(OBJS) 
+$(STATIC_LIBFILENAME): $(DEPDIR_STAMP) $(OBJS) 
 	$(AR) -r $@ $(OBJS)
 	$(RANLIB) $@
 
 clean:
-	rm -f $(LIBNAME) $(LIBFILENAME) $(OBJS) $(LIBFILENAME).debug
+	rm -f $(STATIC_LIBFILENAME) $(LIBFILENAME) $(OBJS) $(LIBFILENAME).debug
 	rm -rf $(DEPDIR) $(DEPDIR_STAMP)
 ifeq ($(debug),1)
 	rm -f $(SRCS:%.c=%.gcno)
@@ -96,6 +96,9 @@ sdk: clean
 
 install: all install-headers install-pc
 	install -m644 $(LIBFILENAME) -D $(DESTDIR)$(libdir)/$(LIBFILENAME)
+ifeq ($(install_static),1)
+	install -m644 $(STATIC_LIBFILENAME) -D $(DESTDIR)/$(libdir)/$(STATIC_LIBFILENAME)
+endif
 
 install-headers:
 	@cd include && \
