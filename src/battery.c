@@ -19,8 +19,7 @@ int battery_is_charging(void)
 {
 #ifdef BOARD_CLT2300
 	int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
-	return (ioctl(fd,CTRL_GPIO_GET_CHARGING_STAT,NULL) > 0 ||
-				ioctl(fd,CTRL_GPIO_GET_ADAPTER_STAT,NULL) > 0);
+	return (ioctl(fd,CTRL_GPIO_GET_CHARGING_STAT,NULL) > 0);
 #else
 	int ret, value;
 	int fd = driver_get_file_descriptor();
@@ -33,6 +32,18 @@ int battery_is_charging(void)
 	return 1;	// Charging...
 #endif
 }
+
+int battery_is_full(void)
+{
+#ifdef BOARD_CLT2300
+  int fd = driver_get_file_descriptor(DRIVER_FD_GPIO);
+  return (ioctl(fd,CTRL_GPIO_GET_ADAPTER_STAT,NULL) > 0);
+#else
+  fprintf(stderr, "%s: not supported by hardware!\n", __func__);
+  return 0
+#endif
+}
+
 
 int battery_is_adapter_connected(void)
 {

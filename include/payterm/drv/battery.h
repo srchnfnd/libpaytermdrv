@@ -35,6 +35,13 @@ int battery_get_level(void);
  * @return		adc값.
  */
 int battery_get_adc(void);
+
+/**
+ * @brief  배터리가 만충이 되었는지를 가져온다
+ * @return  1 만충, 0 만충 아님
+ */
+int battery_is_full(void);
+
 #ifdef __cplusplus
 }
 #endif
