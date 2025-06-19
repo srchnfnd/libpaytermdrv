@@ -40,7 +40,7 @@ int battery_is_full(void)
   return (ioctl(fd,CTRL_GPIO_GET_ADAPTER_STAT,NULL) > 0);
 #else
   fprintf(stderr, "%s: not supported by hardware!\n", __func__);
-  return 0
+  return 0;
 #endif
 }
 
