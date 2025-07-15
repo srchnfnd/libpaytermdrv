@@ -48,7 +48,9 @@ int battery_is_full(void)
 int battery_is_adapter_connected(void)
 {
 #ifdef BOARD_CLT2300
-	return battery_is_charging();
+  // 만충인 경우 충전중이 아님이 뜨므로 아답터 연결상태를 반영하지 못하여
+  // 둘 중 하나가 참이면 아답터 연결로 추정.(25.06.20 나이스 정지연)
+	return battery_is_full() || battery_is_charging();
 #else
 	int ret, value;
 	int fd = driver_get_file_descriptor();
