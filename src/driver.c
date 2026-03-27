@@ -418,8 +418,6 @@ void driver_dump(const char *title, void *buff, int len)
 	driver_printf("\n");
 }
 
-extern void spawn_sync(const char *cmdline, int shell, char **std_output, int *output_len);
-
 int driver_system_call(const char *format, ...)
 {
     va_list ap;

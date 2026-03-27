@@ -116,12 +116,25 @@ int misc_watchdog_open(void);
 void misc_watchdog_keepalive(void);
 
 /**
- * @brief			disable and close watchdog
- * @param enable	enable if not 0. disable if 0.
+ * @brief			enable/disable watchdog
+ * @@param enable	enable if not 0. disable if 0.
  */
 void misc_watchdog_set_enabled(int enable);
 
 int misc_watchdog_get_enabled(void);
+
+/**
+ * @brief		enable watchdog. open device file if not open.
+ * @details		CLT2300 프린터 발열문제 때문에 추가 260325
+ * @param msec  watchdog timeout in second
+ */
+void misc_watchdog_enable(int sec);
+
+/**
+ * @brief		disable watchdog. close open device if open.
+ * @details		CLT2300 프린터 발열문제 때문에 추가 260325
+ */
+void misc_watchdog_disable(void);
 
 
 /**

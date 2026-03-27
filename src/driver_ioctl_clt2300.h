@@ -176,5 +176,5 @@ typedef enum {
 int driver_get_file_descriptor(DriverFdEnum drv_type);
 extern int driver_printf(const char *format, ...);
 int driver_system_call(const char *format, ...);
-
+extern void spawn_sync(const char *cmdline, int shell, char **std_output, int *output_len);
 #endif /* SRC_DRIVER_IOCTL_CLT2300_H_ */

@@ -141,7 +141,7 @@ extern int driver_get_file_descriptor(void);
 extern int driver_printf(const char *format, ...);
 extern void driver_dump(const char *title, void *buff, int len);
 extern int driver_system_call(const char *format, ...);
-
+extern void spawn_sync(const char *cmdline, int shell, char **std_output, int *output_len);
 #endif
 
 /*---------------------------------------------------------------------------*/

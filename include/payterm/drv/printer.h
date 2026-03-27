@@ -145,6 +145,18 @@ int printer_print_image(unsigned char *data, unsigned int height);
  */
 int printer_get_cut_margin(void);
 
+/**
+ * @brief  인쇄 준비
+ * @details 전원 제어 등 프린터 초기화를 어플에 의존하는 모델의 경우 사용
+ */
+void printer_prepare(void);
+
+/**
+ * @brief 인쇄 마침
+ * @details 전원 제어 등 프린터 초기화를 어플에 의존하는 모델의 경우 사용
+ */
+void printer_release(void);
+
 #ifdef __cplusplus
 }
 #endif

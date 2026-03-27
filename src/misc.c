@@ -383,49 +383,39 @@ static int wd_fd = -1;
 static int wd_enabled = 0;
 int misc_watchdog_open(void)
 {
-#ifdef BOARD_CLT2300
-	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
-	return 0;
-#else
+	const char *dev_path = "/dev/watchdog";
 	if (wd_fd == -1)
 	{
-		fprintf(stderr, "opening watchdog...\n");
-		wd_fd = open("/dev/watchdog", O_WRONLY);
+		fprintf(stderr, "%s: opening watchdog...\n", __func__);
+		wd_fd = open(dev_path, O_WRONLY);
 		if (wd_fd == -1)
 		{
-			fprintf(stderr, "Watchdog device not enabled.\n");
+			fprintf(stderr, "%s: watchdog device not enabled.\n", __func__);
 			return 0;
 		}
 	}
 
 	if (wd_fd != -1)
 	{
-		fprintf(stderr, "watchdog opened\n");
-
+		fprintf(stderr, "%s: watchdog open\n", __func__);
 		int flags = WDIOS_DISABLECARD;
 		ioctl(wd_fd, WDIOC_SETOPTIONS, &flags);
 		wd_enabled = 0;
 	}
 
 	return 1;
-#endif
 }
 
 void misc_watchdog_keepalive(void)
 {
-#ifdef BOARD_CLT2300
-	fprintf(stderr, "%s: not supported by hardware!\n", __func__);
-#else
-	if (wd_enabled)
+	if (wd_enabled > 0)
 	{
 		if (wd_fd != -1)
 		{
-			int dummy;
-			ioctl(wd_fd, WDIOC_KEEPALIVE, &dummy);
-			//fprintf(stderr, "watchdog keepalive\n");
+			fprintf(stderr, "%s: watchdog keepalive\n", __func__);
+			ioctl(wd_fd, WDIOC_KEEPALIVE, 0);
 		}
 	}
-#endif
 }
 
 int misc_watchdog_get_enabled(void)
@@ -457,8 +447,72 @@ void misc_watchdog_set_enabled(int enable)
 		}
 		// close(wd_fd); 한 번 close하면 그 이후로는 동작 않음
 
-		fprintf(stderr, "watchdog enabled=%d\n", enable);
+		fprintf(stderr, "%s: watchdog enabled=%d\n", __func__, enable);
 	}
+#endif
+}
+
+void misc_watchdog_enable(int sec)
+{
+#ifdef BOARD_CLT2300
+	const char *dev_path = "/dev/watchdog0";
+
+	if(wd_fd == -1)
+	{
+		wd_fd = open(dev_path, O_RDWR | O_NDELAY);
+	}
+
+	if (wd_fd != -1)
+	{
+		char cmd[128];
+		char *output;
+		int output_len = 0;
+
+		write(wd_fd, "V", 1);
+	    ioctl(wd_fd, WDIOC_SETTIMEOUT, &sec);
+	    write(wd_fd, "V", 1);
+	    wd_enabled = 1;
+
+	    memset(cmd, 0x00, sizeof(cmd));                // 0xf8044000
+	    sprintf(cmd, "devmem 0x%x 32 0x%x",  0xf8044000 + 4, 0x50000000);
+	    spawn_sync(cmd, 1, &output, &output_len);
+		if(output_len)
+		{
+			fwrite(output, 1, output_len, stdout);
+			free(output);
+		}
+
+	    fprintf(stderr, "%s: watchdog enabled: timeout=%d\n", __func__, sec);
+	}
+	else {
+		fprintf(stderr, "%s: watchdog not supported\n", __func__);
+	}
+#endif
+}
+
+void misc_watchdog_disable(void)
+{
+#ifdef BOARD_CLT2300
+	char cmd[128];
+	char *output;
+	int output_len = 0;
+
+	if (wd_fd > 0)
+	{
+		close(wd_fd);
+		wd_fd = -1;
+
+		memset(cmd, 0x00, sizeof(cmd));  // 0xf8044000
+		sprintf(cmd, "devmem 0x%x 32 0x%x", 0xf8044000 + 4, 0);
+		spawn_sync(cmd, 1, &output, &output_len);
+		if(output_len)
+		{
+			fwrite(output, 1, output_len, stdout);
+			free(output);
+		}
+		fprintf(stderr, "%s: watchdog disabled\n", __func__);
+	}
+
 #endif
 }
 

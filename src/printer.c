@@ -150,6 +150,26 @@ int printer_get_status_event(int event_fd, PrinterStatus *st)
 	return ret;
 }
 
+void printer_prepare(void)
+{
+#ifdef BOARD_CLT2300
+	int fd = driver_get_file_descriptor(DRIVER_FD_PRT);
+	fprintf(stderr, "%s: printer power on\n", __func__);
+	ioctl(fd, CTRL_PRT_PWR_ON, NULL);
+	ioctl(fd, CTRL_PRT_INIT);
+	ioctl(fd, CTRL_PRT_FLUSH, NULL);
+#endif
+}
+
+void printer_release(void)
+{
+#ifdef BOARD_CLT2300
+	fprintf(stderr, "%s: printer power off\n", __func__);
+	int fd = driver_get_file_descriptor(DRIVER_FD_PRT);
+	ioctl(fd, CTRL_PRT_PWR_OFF, NULL);
+#endif
+}
+
 void printer_init_options(PrinterOptions *opt)
 {
 	int ret;
@@ -168,9 +188,6 @@ void printer_init_options(PrinterOptions *opt)
 
 	if(fd < 0) return;
 #ifdef BOARD_CLT2300
-	ioctl(fd, CTRL_PRT_PWR_ON, NULL);
-	ioctl(fd, CTRL_PRT_INIT);
-	ret = ioctl(fd, CTRL_PRT_FLUSH, NULL);
 #else
 	misc_adc_read(2);
 #endif
